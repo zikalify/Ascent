@@ -1,0 +1,186 @@
+import { Skill } from './types';
+import { fmt, fr, gcd, lerp, num } from './skills1';
+import { poly } from './skills2';
+
+const R1 = (v: number) => Math.round(v * 10) / 10;
+const D = (deg: number) => (deg * Math.PI) / 180;
+
+// ---------- Geometry & measures ----------
+const perim: Skill = {
+  id: 'perim', name: 'Perimeter & area', topic: 'Geometry', lo: 2.5, hi: 5, pre: ['mult'],
+  guide: { title: 'Perimeter and area', steps: ['Perimeter is the distance round the outside: add all the sides.', 'Area of a rectangle = length x width. Triangle = half x base x height.', 'For an L-shape, split it into rectangles or subtract a missing corner.', 'Area is in square units, perimeter in plain units.'] },
+  gen: (t, r) => {
+    if (t < 0.4) { const w = r.i(3, 15), h = r.i(2, 12); const area = r.f() < 0.5; return num(`A rectangle is ${w} cm by ${h} cm. What is its ${area ? 'area' : 'perimeter'}?`, area ? w * h : 2 * (w + h), area ? [`Area = ${w} x ${h} = ${w * h}.`] : [`Perimeter = 2 x (${w} + ${h}) = ${2 * (w + h)}.`], { unit: area ? 'cm²' : 'cm', visual: { k: 'rect', w: `${w} cm`, h: `${h} cm` } }); }
+    if (t < 0.7) { const b = r.i(4, 20), h = r.i(3, 14) * 2 / 2; const B = b % 2 === 0 ? b : b + 1; return num(`A triangle has base ${B} cm and perpendicular height ${h} cm. What is its area?`, (B * h) / 2, [`Area = ½ x base x height.`, `½ x ${B} x ${h} = ${(B * h) / 2} cm².`], { unit: 'cm²' }); }
+    const W = r.i(8, 14), H = r.i(7, 12), w = r.i(2, W - 3), h = r.i(2, H - 3);
+    return num(`This L-shape is a ${W} cm by ${H} cm rectangle with a ${w} cm by ${h} cm corner removed. What is its area?`, W * H - w * h, [`Whole rectangle: ${W} x ${H} = ${W * H}.`, `Missing corner: ${w} x ${h} = ${w * h}.`, `Area = ${W * H} - ${w * h} = ${W * H - w * h} cm².`], { unit: 'cm²', visual: { k: 'lshape', W: `${W}`, H: `${H}`, w: `${w}`, h: `${h}` } });
+  },
+};
+const angles: Skill = {
+  id: 'angles', name: 'Angle facts', topic: 'Geometry', lo: 3, hi: 6, pre: ['addsub'],
+  guide: { title: 'Angle facts', steps: ['Angles on a straight line add to 180°.', 'Angles in a triangle add to 180°. In a quadrilateral, 360°.', 'Angles around a point: 360°. Interior angles of an n-sided polygon: (n - 2) x 180°.', 'Write the fact you used. That is what earns the marks.'] },
+  gen: (t, r) => {
+    if (t < 0.35) { const a = r.i(30, 150); return num(`Two angles on a straight line are ${a}° and x. Find x.`, 180 - a, [`Angles on a straight line add to 180°.`, `x = 180 - ${a} = ${180 - a}°.`], { unit: '°', visual: { k: 'straight', angles: [`${a}°`, 'x'] } }); }
+    if (t < 0.7) { const a = r.i(30, 80), b = r.i(30, 90); return num(`Two angles in a triangle are ${a}° and ${b}°. Find the third angle.`, 180 - a - b, [`Angles in a triangle add to 180°.`, `180 - ${a} - ${b} = ${180 - a - b}°.`], { unit: '°', visual: { k: 'tri3', angles: [`${a}°`, `${b}°`, 'x'] } }); }
+    const n = r.pick([5, 6, 8, 9, 10, 12]);
+    return num(`What is the sum of the interior angles of a polygon with ${n} sides?`, (n - 2) * 180, [`Sum = (n - 2) x 180.`, `(${n} - 2) x 180 = ${(n - 2) * 180}°.`], { unit: '°' });
+  },
+};
+const circle: Skill = {
+  id: 'circle', name: 'Circles', topic: 'Geometry', lo: 5, hi: 7, pre: ['perim', 'powers'],
+  guide: { title: 'Circle area and circumference', steps: ['Circumference = π x diameter = 2πr.', 'Area = πr^2. Square the radius first, then multiply by π.', 'Radius is half the diameter. Check which one you are given.', 'Use the π button on a calculator and round at the end.'], tip: 'Round to 1 decimal place. Small rounding differences are accepted.' },
+  gen: (t, r) => {
+    const rad = r.i(2, 14); const useD = r.f() < 0.4; const lab = useD ? `${rad * 2} cm` : `${rad} cm`;
+    if (t < 0.5) return num(`Find the circumference of this circle. Give your answer to 1 decimal place.`, R1(2 * Math.PI * rad), [`Radius = ${rad} cm.`, `Circumference = 2 x π x ${rad} = ${fmt(2 * Math.PI * rad, 3)}.`, `To 1 d.p.: ${R1(2 * Math.PI * rad)} cm.`], { unit: 'cm', tol: 0.11, visual: { k: 'circle', label: lab, mode: useD ? 'd' : 'r' } });
+    return num(`Find the area of this circle. Give your answer to 1 decimal place.`, R1(Math.PI * rad * rad), [`Radius = ${rad} cm.`, `Area = π x ${rad}^2 = π x ${rad * rad} = ${fmt(Math.PI * rad * rad, 3)}.`, `To 1 d.p.: ${R1(Math.PI * rad * rad)} cm².`], { unit: 'cm²', tol: 0.11, visual: { k: 'circle', label: lab, mode: useD ? 'd' : 'r' } });
+  },
+};
+const pyth: Skill = {
+  id: 'pyth', name: "Pythagoras' theorem", topic: 'Geometry', lo: 5.5, hi: 7.5, pre: ['powers', 'linear'],
+  guide: { title: "Pythagoras' theorem", steps: ['Only for right-angled triangles. The hypotenuse c is opposite the right angle and is the longest side.', 'a^2 + b^2 = c^2.', 'Finding the long side: add the squares, then square root.', 'Finding a short side: subtract the squares, then square root.'] },
+  gen: (t, r) => {
+    const trip = r.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10], [7, 24, 25], [9, 12, 15]]); const k = t < 0.3 ? 1 : r.i(1, 3);
+    if (t < 0.5) { const [a, b, c] = trip.map(v => v * k); const long = r.f() < 0.5; return num(long ? `Find the hypotenuse of this right-angled triangle.` : `Find the missing short side of this right-angled triangle.`, long ? c : b, long ? [`c^2 = ${a}^2 + ${b}^2 = ${a * a} + ${b * b} = ${c * c}.`, `c = sqrt(${c * c}) = ${c}.`] : [`b^2 = ${c}^2 - ${a}^2 = ${c * c} - ${a * a} = ${b * b}.`, `b = sqrt(${b * b}) = ${b}.`], { unit: 'cm', visual: long ? { k: 'rtri', v: `${a} cm`, b: `${b} cm`, c: '?' } : { k: 'rtri', v: `${a} cm`, b: '?', c: `${c} cm` } }); }
+    const a = r.i(3, 15), b = r.i(3, 15); const c = Math.sqrt(a * a + b * b);
+    if (r.f() < 0.55) return num(`Find the hypotenuse. Give your answer to 1 decimal place.`, R1(c), [`c^2 = ${a}^2 + ${b}^2 = ${a * a + b * b}.`, `c = sqrt(${a * a + b * b}) = ${fmt(c, 3)} ≈ ${R1(c)}.`], { unit: 'cm', tol: 0.11, visual: { k: 'rtri', v: `${a} cm`, b: `${b} cm`, c: '?' } });
+    const big = Math.max(a, b) + r.i(2, 8), s = Math.min(a, b); const o = Math.sqrt(big * big - s * s);
+    return num(`Find the missing short side. Give your answer to 1 decimal place.`, R1(o), [`b^2 = ${big}^2 - ${s}^2 = ${big * big - s * s}.`, `b = sqrt(${big * big - s * s}) = ${fmt(o, 3)} ≈ ${R1(o)}.`], { unit: 'cm', tol: 0.11, visual: { k: 'rtri', v: `${s} cm`, b: '?', c: `${big} cm` } });
+  },
+};
+const trig: Skill = {
+  id: 'trig', name: 'Right-angled trigonometry', topic: 'Geometry', lo: 7, hi: 9, pre: ['pyth', 'linear'],
+  guide: { title: 'SOHCAHTOA', steps: ['Label the sides: Hypotenuse (opposite the right angle), Opposite (across from your angle), Adjacent (next to it).', 'Sin = O/H, Cos = A/H, Tan = O/A.', 'Pick the ratio that uses the two sides you care about. Write the equation, then rearrange.', 'To find an angle use the inverse (sin⁻¹, cos⁻¹, tan⁻¹). Calculator in degree mode!'] },
+  gen: (t, r) => {
+    const ang = r.pick([25, 30, 35, 40, 50, 55, 60, 65]), len = r.i(5, 20);
+    if (t < 0.5) { const O = R1(len * Math.sin(D(ang))); return num(`Find the side marked x. Give your answer to 1 decimal place.`, O, [`We know the hypotenuse (${len}) and want the opposite side: use sin.`, `sin ${ang}° = x/${len}, so x = ${len} x sin ${ang}°.`, `x = ${fmt(len * Math.sin(D(ang)), 3)} ≈ ${O} cm.`], { unit: 'cm', tol: 0.11, visual: { k: 'rtri', v: 'x', b: '', c: `${len} cm`, ang: `${ang}°` } }); }
+    if (t < 0.8) { const Aj = R1(len * Math.cos(D(ang))); return num(`Find the side marked x (next to the angle). Give your answer to 1 decimal place.`, Aj, [`Hypotenuse is ${len}, want adjacent: use cos.`, `cos ${ang}° = x/${len}, so x = ${len} x cos ${ang}°.`, `x = ${fmt(len * Math.cos(D(ang)), 3)} ≈ ${Aj} cm.`], { unit: 'cm', tol: 0.11, visual: { k: 'rtri', v: '', b: 'x', c: `${len} cm`, ang: `${ang}°` } }); }
+    const o = r.i(3, 12), a = r.i(4, 14); const th = (Math.atan(o / a) * 180) / Math.PI;
+    return num(`Find the angle x. Give your answer to 1 decimal place.`, R1(th), [`Opposite = ${o}, adjacent = ${a}: use tan.`, `tan x = ${o}/${a} = ${fmt(o / a, 4)}.`, `x = tan⁻¹(${fmt(o / a, 4)}) = ${fmt(th, 3)} ≈ ${R1(th)}°.`], { unit: '°', tol: 0.11, visual: { k: 'rtri', v: `${o} cm`, b: `${a} cm`, c: '', ang: 'x' } });
+  },
+};
+const vol: Skill = {
+  id: 'vol', name: 'Volume', topic: 'Geometry', lo: 5, hi: 7.5, pre: ['perim', 'circle'],
+  guide: { title: 'Volume of solids', steps: ['Rectangular box: length x width x height.', 'Prism or cylinder: area of the cross-section x length. Cylinder = πr^2h.', 'Make sure all lengths are in the same unit.', 'Volume is in cubic units.'] },
+  gen: (t, r) => {
+    if (t < 0.5) { const l = r.i(3, 15), w = r.i(2, 10), h = r.i(2, 9); return num(`Find the volume of this rectangular box.`, l * w * h, [`Volume = ${l} x ${w} x ${h}.`, `= ${l * w} x ${h} = ${l * w * h} cm³.`], { unit: 'cm³', visual: { k: 'cuboid', l: `${l} cm`, w: `${w} cm`, h: `${h} cm` } }); }
+    const rad = r.i(2, 8), h = r.i(4, 15); const v = Math.PI * rad * rad * h;
+    return num(`Find the volume of this cylinder. Give your answer to the nearest whole number.`, Math.round(v), [`Volume = π x r^2 x h = π x ${rad}^2 x ${h}.`, `= π x ${rad * rad * h} = ${fmt(v, 2)} ≈ ${Math.round(v)} cm³.`], { unit: 'cm³', tol: 1.01, visual: { k: 'cyl', r: `${rad} cm`, h: `${h} cm` } });
+  },
+};
+// ---------- Graphs ----------
+const gradient: Skill = {
+  id: 'gradient', name: 'Straight-line graphs', topic: 'Graphs', lo: 5, hi: 8, pre: ['negs', 'linear'],
+  guide: { title: 'Straight-line graphs', steps: ['y = mx + c: m is the slope (steepness), c is where it crosses the y-axis.', 'Slope = change in y ÷ change in x between two points.', 'To read a value, go along to the x, up to the line, across to the y.', 'Parallel lines share a slope. Perpendicular slopes multiply to -1.'], tip: 'Equation answers: type like 2x+1.' },
+  gen: (t, r) => {
+    const m = r.pick([-3, -2, -1, 1, 2, 3, 0.5, -0.5]), c = r.i(-4, 5);
+    const g = { k: 'graph' as const, line: { m, c }, xr: [-5, 5] as [number, number], yr: [-10, 10] as [number, number] };
+    if (t < 0.3) { const x = r.i(-3, 4); return num(`Use the graph to find y when x = ${x}.`, m * x + c, [`Go to x = ${x} on the horizontal axis, up to the line, then across.`, `y = ${fmt(m * x + c)}.`], { visual: g }); }
+    if (t < 0.55) { const x1 = r.i(-3, 0), x2 = x1 + r.i(1, 3) * 2; return num(`The line passes through (${x1}, ${fmt(m * x1 + c)}) and (${x2}, ${fmt(m * x2 + c)}). What is its slope?`, m, [`Slope = change in y ÷ change in x.`, `(${fmt(m * x2 + c)} - ${fmt(m * x1 + c)}) ÷ (${x2} - ${x1}) = ${fmt((m * (x2 - x1)) )} ÷ ${x2 - x1} = ${fmt(m)}.`], { visual: { ...g, pts: [{ x: x1, y: m * x1 + c }, { x: x2, y: m * x2 + c }] } }); }
+    if (t < 0.8) return { prompt: `Find the equation of this straight line.`, kind: 'expr', ans: lin(m, c), disp: `y = ${lin(m, c)}`, note: 'Type like y = 2x + 1', visual: g, steps: [`It crosses the y-axis at ${c}, so c = ${c}.`, `One step right goes ${m > 0 ? 'up' : 'down'} ${Math.abs(m)}, so m = ${fmt(m)}.`, `y = ${lin(m, c)}.`] };
+    const k = r.pick([2, 3, 4, 5]);
+    return num(`Line L has equation y = ${k}x + ${r.i(1, 6)}. Line M is perpendicular to L. What is the slope of M?`, -1 / k, [`Perpendicular slopes multiply to -1.`, `m x ${k} = -1, so m = -1/${k} = ${fmt(-1 / k, 4)}.`], { tol: 0.001, note: 'Fraction or decimal', disp: `-1/${k}` });
+    function lin(a: number, b: number) { return poly([[a, 'x'], [b, '']]); }
+  },
+};
+// ---------- Statistics & probability ----------
+const average: Skill = {
+  id: 'average', name: 'Averages & range', topic: 'Statistics', lo: 3, hi: 5.5, pre: ['addsub', 'divi'],
+  guide: { title: 'Mean, median, mode and range', steps: ['Mean: add them all up, divide by how many there are.', 'Median: sort the values, take the middle one (or the midpoint of the middle two).', 'Mode: the most common value. Range: biggest minus smallest.'] },
+  gen: (t, r) => {
+    const n = t < 0.5 ? 5 : r.pick([6, 7]); const v = Array.from({ length: n }, () => r.i(2, 9 + Math.round(t * 30)));
+    const type = r.pick(['mean', 'median', 'range']);
+    const sorted = [...v].sort((a, b) => a - b); const sum = v.reduce((a, b) => a + b, 0);
+    const vis = { k: 'table' as const, head: ['Data'], rows: [[v.join(', ')]] };
+    if (type === 'range') return num(`Find the range of: ${v.join(', ')}.`, sorted[n - 1] - sorted[0], [`Biggest = ${sorted[n - 1]}, smallest = ${sorted[0]}.`, `Range = ${sorted[n - 1]} - ${sorted[0]} = ${sorted[n - 1] - sorted[0]}.`]);
+    if (type === 'median') { const med = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2; return num(`Find the median of: ${v.join(', ')}.`, med, [`Sorted: ${sorted.join(', ')}.`, n % 2 ? `Middle value: ${med}.` : `Middle two: ${sorted[n / 2 - 1]} and ${sorted[n / 2]}, midpoint ${med}.`]); }
+    const mean = sum / n; return num(`Find the mean of: ${v.join(', ')}.${Number.isInteger(mean) ? '' : ' Give your answer to 1 decimal place.'}`, Number.isInteger(mean) ? mean : R1(mean), [`Total = ${v.join(' + ')} = ${sum}.`, `Mean = ${sum} ÷ ${n} = ${fmt(mean, 3)}${Number.isInteger(mean) ? '' : ` ≈ ${R1(mean)}`}.`], { tol: Number.isInteger(mean) ? 0 : 0.11 });
+  },
+};
+const bars: Skill = {
+  id: 'bars', name: 'Reading charts', topic: 'Statistics', lo: 2, hi: 4, pre: ['addsub'],
+  guide: { title: 'Read a bar chart', steps: ['Check the scale on the vertical axis: what does each gridline count?', 'Read the top of the bar across to the axis.', 'For totals, add the bars. For differences, subtract.'] },
+  gen: (t, r) => {
+    const labels = r.pick([['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], ['Cats', 'Dogs', 'Fish', 'Birds', 'Rabbits'], ['Red', 'Blue', 'Green', 'Yellow', 'Pink']]);
+    const step = r.pick([2, 5, 10]); const values = labels.map(() => step * r.i(1, 8));
+    const i = r.i(0, 4), j = (i + r.i(1, 4)) % 5;
+    const vis = { k: 'bars' as const, labels, values };
+    if (t < 0.5) return num(`How many are there for ${labels[i]}?`, values[i], [`Find the ${labels[i]} bar and read across to the scale.`, `It reaches ${values[i]}.`], { visual: vis });
+    return num(`How many more for ${labels[i]} than ${labels[j]}? (If ${labels[i]} is less, give a negative number.)`, values[i] - values[j], [`${labels[i]} = ${values[i]}, ${labels[j]} = ${values[j]}.`, `${values[i]} - ${values[j]} = ${values[i] - values[j]}.`], { visual: vis });
+  },
+};
+const prob: Skill = {
+  id: 'prob', name: 'Probability', topic: 'Statistics', lo: 4, hi: 7.5, pre: ['fsimp', 'fmul'],
+  guide: { title: 'Probability', steps: ['P(event) = number of ways it can happen ÷ total outcomes.', 'The probabilities of all outcomes add to 1.', '"And" with independent events: multiply. "Or" for exclusive events: add.', 'Without replacement: the total (and sometimes the count) drops after each pick.'], tip: 'Enter fractions like 3/10.' },
+  gen: (t, r) => {
+    const red = r.i(2, 7), blue = r.i(2, 7), green = r.i(1, 5), tot = red + blue + green;
+    const bag = { k: 'emoji' as const, items: [{ e: '🔴', n: red }, { e: '🔵', n: blue }, { e: '🟢', n: green }] };
+    const fa = (n: number, d: number): [number, number] => { const g = gcd(n, d); return [n / g, d / g]; };
+    if (t < 0.4) { const [n, d] = fa(red, tot); return { prompt: `A bag contains the counters shown. One is picked at random. What is the probability it is red?`, kind: 'frac', ans: [n, d], disp: `${n}/${d}`, note: 'Fraction in simplest form', visual: bag, steps: [`Red: ${red}. Total: ${red} + ${blue} + ${green} = ${tot}.`, `P(red) = ${fr(red, tot)}${n !== red ? ` = ${fr(n, d)}` : ''}.`] }; }
+    if (t < 0.7) { const [n, d] = fa(red * red, tot * tot); return { prompt: `A counter is picked, put back, and another picked. What is the probability both are red?`, kind: 'frac', ans: [n, d], disp: `${n}/${d}`, note: 'Fraction in simplest form', visual: bag, steps: [`P(red) = ${fr(red, tot)} each time (it is put back).`, `Multiply: ${fr(red, tot)} x ${fr(red, tot)} = ${fr(red * red, tot * tot)}${n !== red * red ? ` = ${fr(n, d)}` : ''}.`] }; }
+    const [n, d] = fa(red * (red - 1), tot * (tot - 1));
+    return { prompt: `Two counters are picked one after the other without putting the first back. What is the probability both are red?`, kind: 'frac', ans: [n, d], disp: `${n}/${d}`, note: 'Fraction in simplest form', visual: bag, steps: [`First red: ${fr(red, tot)}.`, `Now ${red - 1} red out of ${tot - 1}: ${fr(red - 1, tot - 1)}.`, `Multiply: ${fr(red * (red - 1), tot * (tot - 1))}${n !== red * (red - 1) ? ` = ${fr(n, d)}` : ''}.`] };
+  },
+};
+const counting: Skill = {
+  id: 'counting', name: 'Counting arrangements', topic: 'Statistics', lo: 6, hi: 8.5, pre: ['mult', 'prob'],
+  guide: { title: 'Counting outcomes', steps: ['Product rule: multiply the number of choices at each stage.', 'Arranging n different things in a line: n! = n x (n-1) x ... x 1.', 'Choosing r from n where order does not matter: nCr = n! ÷ (r!(n-r)!).'] },
+  gen: (t, r) => {
+    if (t < 0.4) { const a = r.i(2, 5), b = r.i(2, 6), c = r.i(2, 4); return num(`A café ☕ offers ${a} drinks, ${b} snacks and ${c} desserts. How many different meals have one of each?`, a * b * c, [`Multiply the choices: ${a} x ${b} x ${c} = ${a * b * c}.`]); }
+    if (t < 0.7) { const n = r.i(4, 7); let f = 1; for (let i = 2; i <= n; i++) f *= i; return num(`In how many different orders can ${n} people stand in a line?`, f, [`${n}! = ${Array.from({ length: n }, (_, i) => n - i).join(' x ')} = ${f}.`]); }
+    const n = r.i(5, 10), k = 2 + r.i(0, 1); let c = 1; for (let i = 0; i < k; i++) c = (c * (n - i)) / (i + 1);
+    return num(`A club of ${n} people needs a team of ${k}. How many different teams are possible?`, c, [`Order does not matter, so use ${n}C${k}.`, `${n}C${k} = ${Array.from({ length: k }, (_, i) => n - i).join(' x ')} ÷ ${Array.from({ length: k }, (_, i) => k - i).join(' x ')} = ${c}.`]);
+  },
+};
+// ---------- Advanced ----------
+const radicals: Skill = {
+  id: 'surds', name: 'Radicals', topic: 'Advanced', lo: 7.5, hi: 9, pre: ['powers', 'hcflcm'],
+  guide: { title: 'Simplify radicals', steps: ['Find the largest square number that divides into the number under the root.', 'Split: sqrt(72) = sqrt(36 x 2) = sqrt(36) x sqrt(2) = 6sqrt(2).', 'To add radicals, they need the same root: 3sqrt(2) + 5sqrt(2) = 8sqrt(2).'], tip: 'Type 6sqrt(2) or 6√2.' },
+  gen: (t, r) => {
+    const s = r.pick([4, 9, 16, 25, 36, 49]), k = r.pick([2, 3, 5, 6, 7]); const root = Math.sqrt(s);
+    if (t < 0.6) return { prompt: `Write sqrt(${s * k}) in the form a sqrt(b), where b is as small as possible.`, kind: 'expr', ans: `${root}sqrt(${k})`, disp: `${root}√${k}`, mustMatch: new RegExp(`sqrt\\(?${k}\\)?$`), mustMsg: 'Simplify fully so the number under the root is as small as it can be.', steps: [`The biggest square dividing ${s * k} is ${s}.`, `sqrt(${s * k}) = sqrt(${s}) x sqrt(${k}) = ${root}sqrt(${k}).`] };
+    const a = r.i(2, 6), b = r.i(2, 6); const sub = r.f() < 0.4 && a > b;
+    return { prompt: `Simplify ${a}sqrt(${k}) ${sub ? '-' : '+'} ${b}sqrt(${k}).`, kind: 'expr', ans: `${sub ? a - b : a + b}sqrt(${k})`, disp: `${sub ? a - b : a + b}√${k}`, steps: [`Same radical, so combine the numbers in front: ${a} ${sub ? '-' : '+'} ${b} = ${sub ? a - b : a + b}.`, `Answer: ${sub ? a - b : a + b}√${k}.`] };
+  },
+};
+const logs: Skill = {
+  id: 'logs', name: 'Logarithms', topic: 'Advanced', lo: 7.5, hi: 9.5, pre: ['powers'],
+  guide: { title: 'Logarithms', steps: ['log_a(b) asks: what power of a gives b?', 'log_2(8) = 3 because 2^3 = 8.', 'Laws: log(x) + log(y) = log(xy). log(x) - log(y) = log(x/y). log(x^n) = n log(x).'] },
+  gen: (t, r) => {
+    const base = r.pick([2, 3, 5, 10]), p = r.i(2, base === 10 ? 4 : 5);
+    if (t < 0.5) return num(`Work out log_${base}(${base ** p}).`, p, [`What power of ${base} gives ${base ** p}?`, `${base}^${p} = ${base ** p}, so the answer is ${p}.`]);
+    if (t < 0.8) return num(`Solve ${base}^x = ${base ** p}.`, p, [`Take logs base ${base}: x = log_${base}(${base ** p}).`, `x = ${p}.`], { note: 'x =' });
+    const a = r.pick([2, 5, 10]), b = r.pick([2, 4, 5, 10].filter(x => x !== a)); const v = a * b;
+    return num(`Write log(${a}) + log(${b}) as a single log, log(k). What is k?`, v, [`log x + log y = log(xy).`, `k = ${a} x ${b} = ${v}.`]);
+  },
+};
+const diff: Skill = {
+  id: 'diff', name: 'Differentiation', topic: 'Calculus', lo: 8, hi: 10, pre: ['powers', 'expand'],
+  guide: { title: 'Differentiate', steps: ['Power rule: x^n becomes n x^(n-1). Multiply the front number by the power, then reduce the power by 1.', 'A constant differentiates to 0. kx differentiates to k.', 'Differentiate each term separately.', 'For stationary points set dy/dx = 0 and solve.'], tip: 'Type like 6x^2 - 4x + 5.' },
+  gen: (t, r) => {
+    const a = r.i(1, 6), b = r.i(2, 9), c = r.i(-9, 9) || 4, d = r.i(2, 5);
+    if (t < 0.5) return { prompt: `Differentiate y = ${poly([[a, 'x^3'], [b, 'x'], [c, '']])} with respect to x.`, kind: 'expr', ans: poly([[3 * a, 'x^2'], [b, '']]), disp: `dy/dx = ${poly([[3 * a, 'x^2'], [b, '']])}`, steps: [`${a === 1 ? '' : a}x^3 becomes ${3 * a}x^2 (3 x ${a} = ${3 * a}, power down by 1).`, `${b}x becomes ${b}.`, `The constant ${c} becomes 0.`, `dy/dx = ${poly([[3 * a, 'x^2'], [b, '']])}.`] };
+    if (t < 0.8) return { prompt: `Differentiate y = ${poly([[a, 'x^4'], [-b, 'x^2'], [d, 'x'], [c, '']])}.`, kind: 'expr', ans: poly([[4 * a, 'x^3'], [-2 * b, 'x'], [d, '']]), disp: `dy/dx = ${poly([[4 * a, 'x^3'], [-2 * b, 'x'], [d, '']])}`, steps: [`${a}x^4 → ${4 * a}x^3. ${-b}x^2 → ${-2 * b}x. ${d}x → ${d}. Constant → 0.`, `dy/dx = ${poly([[4 * a, 'x^3'], [-2 * b, 'x'], [d, '']])}.`] };
+    const p = r.i(1, 5), q = r.i(-3, 3);
+    // y = x^2 - 2p x + q ; stationary at x = p
+    return num(`The curve y = x^2 - ${2 * p}x ${q < 0 ? '-' : '+'} ${Math.abs(q)} has a stationary point. What is its x-coordinate?`, p, [`dy/dx = 2x - ${2 * p}.`, `Set to 0: 2x = ${2 * p}, so x = ${p}.`]);
+  },
+};
+const integ: Skill = {
+  id: 'integ', name: 'Integration', topic: 'Calculus', lo: 8.5, hi: 10, pre: ['diff'],
+  guide: { title: 'Integrate', steps: ['Reverse power rule: x^n becomes x^(n+1) ÷ (n+1).', 'Integrate each term. For indefinite integrals add + c (you may leave it out here).', 'Definite integral: integrate, put in the top limit, subtract the value at the bottom limit.'], tip: 'Type like x^3 + 2x. Leave off + c.' },
+  gen: (t, r) => {
+    const a = r.i(1, 4), b = r.i(1, 5);
+    if (t < 0.55) return { prompt: `Find ∫ (${poly([[3 * a, 'x^2'], [2 * b, 'x']])}) dx. (Leave out + c.)`, kind: 'expr', ans: poly([[a, 'x^3'], [b, 'x^2']]), disp: `${poly([[a, 'x^3'], [b, 'x^2']])} + c`, steps: [`${3 * a}x^2 → ${3 * a}x^3 ÷ 3 = ${a}x^3.`, `${2 * b}x → ${2 * b}x^2 ÷ 2 = ${b}x^2.`, `Answer: ${poly([[a, 'x^3'], [b, 'x^2']])} + c.`] };
+    const U = r.i(2, 4); const val = a * U ** 3 + b * U ** 2;
+    return num(`Evaluate the definite integral of ${poly([[3 * a, 'x^2'], [2 * b, 'x']])} from x = 0 to x = ${U}.`, val, [`Integral = ${poly([[a, 'x^3'], [b, 'x^2']])}.`, `At x = ${U}: ${a} x ${U ** 3} + ${b} x ${U ** 2} = ${val}.`, `At x = 0 it is 0, so the answer is ${val}.`]);
+  },
+};
+const trigv: Skill = {
+  id: 'trigv', name: 'Exact trig values', topic: 'Advanced', lo: 7.5, hi: 9, pre: ['trig', 'fsimp'],
+  guide: { title: 'Exact trig values', steps: ['Know: sin 30° = 1/2, cos 60° = 1/2, tan 45° = 1, sin 90° = 1, cos 0° = 1.', 'Sketch the sin/cos graphs, or use the CAST diagram, to find other angles in 0 to 360.', 'Solutions of sin x = k: x and 180 - x. Cos: x and 360 - x.'] },
+  gen: (t, r) => {
+    if (t < 0.5) { const o = r.pick([['sin 30°', 1, 2], ['cos 60°', 1, 2], ['tan 45°', 1, 1], ['sin 90°', 1, 1], ['cos 0°', 1, 1], ['cos 90°', 0, 1], ['sin 0°', 0, 1]]) as [string, number, number]; return { prompt: `What is the exact value of ${o[0]}?`, kind: 'frac', ans: [o[1], o[2]], disp: o[2] === 1 ? `${o[1]}` : `${o[1]}/${o[2]}`, note: 'Give a fraction like 1/2 or a whole number', steps: [`This is one of the values to remember: ${o[0]} = ${o[2] === 1 ? o[1] : o[1] + '/' + o[2]}.`] }; }
+    const a = r.pick([30, 150 - 120]); return { prompt: `Solve sin x = 1/2 for 0° ≤ x ≤ 360°.`, kind: 'set', ans: [30, 150], disp: '30, 150', note: 'Give both answers, separated by a comma', steps: [`sin⁻¹(0.5) = 30°.`, `Sine is also positive in the second quadrant: 180 - 30 = 150°.`, `x = 30° or 150°.`] };
+  },
+};
+export const skills3: Skill[] = [perim, angles, circle, pyth, trig, vol, gradient, average, bars, prob, counting, radicals, logs, diff, integ, trigv];

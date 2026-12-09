@@ -11,6 +11,8 @@ const BASE: Record<string, Key[]> = {
 };
 const CALC: Key[] = [K('@(a|b)', '/'), K('x^2', '²'), K('x^n', '^()', 1), K('√', '√()', 1), K('π')];
 
+// Number pad where the answer is only digits, minus, dot, slash or comma (the on-screen keys supply what a phone number pad leaves out); full keyboard for letters and expressions.
+export const modeFor = (q: Q): 'decimal' | undefined => (['num', 'frac', 'sf', 'set', 'list'].includes(q.kind) && !q.pad && !q.useE ? 'decimal' : undefined);
 export function keysFor(q: Q): Key[] {
   let keys: Key[] = (BASE[q.kind] || []).slice();
   if (q.kind === 'num' && !/%|percent|probab/i.test(q.prompt)) keys = keys.filter(k => k.label !== '%');
@@ -59,7 +61,7 @@ const parseArr = (v: string, n: number): string[] => { try { const a = JSON.pars
 interface Common { q: Q; value: string; onChange: (v: string) => void; disabled: boolean; onSubmit: () => void; inputRef: React.RefObject<HTMLInputElement | null> }
 
 function Cell({ v, set, disabled, onSubmit, label, first, w }: { v: string; set: (s: string) => void; disabled: boolean; onSubmit: () => void; label: string; first?: boolean; w?: number }) {
-  return <input className="mq-cell" style={w ? { width: w } : undefined} value={v} disabled={disabled} autoFocus={first} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label={label} onChange={e => set(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); onSubmit(); } }} />;
+  return <input className="mq-cell" inputMode="decimal" style={w ? { width: w } : undefined} value={v} disabled={disabled} autoFocus={first} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label={label} onChange={e => set(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); onSubmit(); } }} />;
 }
 
 function useCells(value: string, n: number, onChange: (v: string) => void) {
@@ -207,7 +209,7 @@ export function AnswerArea({ q, value, onChange, disabled, onSubmit, inputRef }:
       <div className="mq-inputrow">
         <div className={braces ? 'mq-setin' : undefined}>
           {braces && <span className="mq-par">{'{'}</span>}
-          <input ref={inputRef} className="mq-input" value={value} disabled={disabled} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" placeholder={q.unit ? `Your answer (${q.unit})` : 'Your answer'} onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); onSubmit(); } }} aria-label="Your answer" />
+          <input ref={inputRef} className="mq-input" inputMode={modeFor(q)} value={value} disabled={disabled} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" placeholder={q.unit ? `Your answer (${q.unit})` : 'Your answer'} onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); onSubmit(); } }} aria-label="Your answer" />
           {braces && <span className="mq-par">{'}'}</span>}
         </div>
         {needsTypeset(value) && <div className="mq-typeset" aria-hidden><MathText text={typeset(value)} /></div>}

@@ -204,9 +204,14 @@ export function App() {
       <main className="mq-main">
         <div className="mq-meta">
           <span className="mq-chip">{pick.skill.topic}</span>
-          <span className="mq-chip mq-chip-soft">{pick.skill.name}</span><span className="mq-tag mq-tier">{tier(pick.skill)}</span>{KIND[pick.kind] && <span className="mq-tag">{KIND[pick.kind]}</span>}
+          <span className="mq-chip mq-chip-soft">{pick.skill.name}</span>
           <span className="mq-grow" />
           <span className="mq-num">No. {total + (done ? 0 : 1)}</span>
+        </div>
+        <div className="mq-meta mq-meta2">
+          <span className="mq-tag mq-tier">{tier(pick.skill)}</span>
+          <span className="mq-tag">{live.q.calc ? 'Calculator' : 'No calculator'}</span>
+          {KIND[pick.kind] && <span className="mq-tag">{KIND[pick.kind]}</span>}
         </div>
 
         <div key={live.seed} ref={cardRef} className={'mq-card mq-enter' + (done ? (solved ? ' is-right' : ' is-wrong') : '')}>

@@ -93,20 +93,25 @@ export const VisualView: React.FC<{ v: Visual }> = ({ v }) => {
       );
     }
     case 'graph': {
-      const [x0, x1] = v.xr, [y0, y1] = v.yr; const W = 320, H = 300, m = 28;
+      const [x0, x1] = v.xr, [y0, y1] = v.yr; const W = 320, H = 300, m = 30;
       const X = (x: number) => m + ((x - x0) / (x1 - x0)) * (W - 2 * m), Y = (y: number) => H - m - ((y - y0) / (y1 - y0)) * (H - 2 * m);
-      const ticksX: number[] = []; for (let i = x0; i <= x1; i++) ticksX.push(i);
-      const ticksY: number[] = []; for (let i = y0; i <= y1; i += 2) ticksY.push(i);
+      const stepOf = (lo: number, hi: number) => { const n = hi - lo; return n > 20 ? 5 : n > 10 ? 2 : 1; };
+      const sx = stepOf(x0, x1), sy = stepOf(y0, y1);
+      const ticksX: number[] = []; for (let i = Math.ceil(x0 / sx) * sx; i <= x1; i += sx) ticksX.push(i);
+      const ticksY: number[] = []; for (let i = Math.ceil(y0 / sy) * sy; i <= y1; i += sy) ticksY.push(i);
+      const num = (t: number) => (t < 0 ? '\u2212' + -t : String(t));
+      const halo = { stroke: '#fff', strokeWidth: 3.5, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const };
       return (
         <svg viewBox={`0 0 ${W} ${H}`} className="mq-svg mq-graph" role="img" aria-label="Coordinate graph">
           <defs><clipPath id="mqclip"><rect x={m} y={m} width={W - 2 * m} height={H - 2 * m} /></clipPath></defs>
-          {ticksX.map(t => <line key={'gx' + t} x1={X(t)} y1={m} x2={X(t)} y2={H - m} stroke={t === 0 ? INK : '#cfd3da'} strokeWidth={t === 0 ? 1.6 : 1} />)}
-          {ticksY.map(t => <line key={'gy' + t} x1={m} y1={Y(t)} x2={W - m} y2={Y(t)} stroke={t === 0 ? INK : '#cfd3da'} strokeWidth={t === 0 ? 1.6 : 1} />)}
-          {ticksX.filter(t => t !== 0).map(t => <T key={'tx' + t} x={X(t)} y={Y(0) + 14} size={10} fill="#5d6677">{t}</T>)}
-          {ticksY.filter(t => t !== 0).map(t => <T key={'ty' + t} x={X(0) - 5} y={Y(t) + 4} anchor="end" size={10} fill="#5d6677">{t}</T>)}
+          <rect x={m} y={m} width={W - 2 * m} height={H - 2 * m} fill="#fff" stroke="#9aa3b2" strokeWidth="1" />
+          {ticksX.map(t => <line key={'gx' + t} x1={X(t)} y1={m} x2={X(t)} y2={H - m} stroke={t === 0 ? INK : '#d5d9e0'} strokeWidth={t === 0 ? 1.6 : 1} />)}
+          {ticksY.map(t => <line key={'gy' + t} x1={m} y1={Y(t)} x2={W - m} y2={Y(t)} stroke={t === 0 ? INK : '#d5d9e0'} strokeWidth={t === 0 ? 1.6 : 1} />)}
           {v.line && <line className="mq-draw" clipPath="url(#mqclip)" x1={X(x0 - 1)} y1={Y(v.line.m * (x0 - 1) + v.line.c)} x2={X(x1 + 1)} y2={Y(v.line.m * (x1 + 1) + v.line.c)} stroke={STROKE} strokeWidth="3" strokeLinecap="round" />}
           {v.pts?.map((p, i) => <g key={i}><circle cx={X(p.x)} cy={Y(p.y)} r="5" fill={ACC} stroke="#fff" strokeWidth="2" /></g>)}
-          <T x={W - m + 2} y={Y(0) - 6} size={12} anchor="end" bold>x</T><T x={X(0) + 8} y={m + 2} size={12} anchor="start" bold>y</T>
+          {ticksX.filter(t => t !== 0).map(t => <text key={'tx' + t} x={X(t)} y={H - m + 14} textAnchor="middle" fontSize="10" fill="#3d4656" {...halo}>{num(t)}</text>)}
+          {ticksY.filter(t => t !== 0).map(t => <text key={'ty' + t} x={m - 5} y={Y(t) + 3.5} textAnchor="end" fontSize="10" fill="#3d4656" {...halo}>{num(t)}</text>)}
+          <T x={W - m + 9} y={Y(0) + 4} size={12} bold>x</T><T x={X(0)} y={m - 8} size={12} bold>y</T>
         </svg>
       );
     }

@@ -33,6 +33,7 @@ export interface Q {
   pad?: 'calc'; // maths keypad
   useE?: boolean; // e is the constant 2.718...
   plot?: PlotSpec;
+  calc?: boolean; // a calculator is allowed (the answer is a rounded decimal)
   meta?: any; // parameters for independent verification
   mustMatch?: RegExp;
   mustMsg?: string;

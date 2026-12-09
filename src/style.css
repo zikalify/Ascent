@@ -195,3 +195,13 @@ body { background: #f2eee3; }
 
 .mq-brand{display:block}.mq-installbar{display:flex;justify-content:flex-end;padding:8px 16px 0}.mq-install{padding:5px 12px;font-size:.78rem}
 @media (max-width:380px){.mq-top-right{gap:10px}.mq-brand b{font-size:26px}}
+
+.mq-meta2{margin-top:-2px;align-items:center;row-gap:6px}.mq-calc{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink)}.mq-calc svg{display:block}
+
+.mq-meta2{flex-wrap:nowrap;gap:8px;letter-spacing:.5px;white-space:nowrap}.mq-meta2 .mq-tag{padding:1px 5px;font-size:10.5px}.mq-calc{font-size:10.5px}
+.mq-meta2{gap:6px;letter-spacing:.3px}.mq-meta2 .mq-tag{padding:1px 4px;font-size:10px}
+.mq-meta2 .mq-tag{display:inline-flex;align-items:center;box-sizing:border-box;height:20px;padding:0 5px;line-height:1}
+.mq-meta2 .mq-tag{padding:2px 5px 0}
+@supports (text-box: trim-both cap alphabetic){.mq-meta2 .mq-tag{text-box:trim-both cap alphabetic;padding:0 5px}}
+.mq-meta2 .mq-tag{display:inline-block;height:auto;line-height:1;padding:6px 5px 4px}
+@supports (text-box: trim-both cap alphabetic){.mq-meta2 .mq-tag{text-box:trim-both cap alphabetic;padding:6.5px 5px}}

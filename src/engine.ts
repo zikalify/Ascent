@@ -80,6 +80,7 @@ export function checkAnswer(q: Q, raw: string, mcIndex?: number): Verdict {
     let s = normalise(input).replace(/^[a-z]=/, '').replace(/[£$€₱¥₹₩%°]/g, '');
     if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
     s = s.replace(/(cm|mm|km|m|kg|g|h|hours?|min|mins|s)?(\^?[23]|²|³)?(\/(h|s|hr))?$/, (m) => (/^\d/.test(m) ? m : ''));
+    s = s.replace(/^(-?\d+),(\d{1,2}|\d{4,})$/, '$1.$2'); // decimal comma from some phone keyboards
     const v = numberValue(s, { e: q.useE });
     if (v === null) return bad;
     const tol = q.tol ?? 1e-6;
@@ -233,7 +234,7 @@ export const tidy = (x: string): string => x
   .replace(/(^|[\s(=,])-(?=[\d(a-z])/g, '$1' + M)
   .replace(/(\d) x (?=[\d\u2212(-])/g, '$1 \u00d7 ')
   .replace(/(^|[^\d.\w])1([a-z])\b/g, '$1$2');
-export const tidyQ = (q: Q): Q => ({ ...q, prompt: tidy(q.prompt), steps: q.steps.map(tidy), disp: q.kind === 'expr' ? q.disp : tidy(q.disp) });
+export const tidyQ = (q: Q): Q => ({ ...q, calc: /decimal place|nearest|significant/i.test(q.prompt), prompt: tidy(q.prompt), steps: q.steps.map(tidy), disp: q.kind === 'expr' ? q.disp : tidy(q.disp) });
 export function makeQuestion(p: Pick, seed: number): Q {
   return tidyQ(p.skill.gen(p.t, makeRng(seed)));
 }

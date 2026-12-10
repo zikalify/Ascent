@@ -8,7 +8,7 @@ const D = (deg: number) => (deg * Math.PI) / 180;
 // ---------- Geometry & measures ----------
 const perim: Skill = {
   id: 'perim', name: 'Perimeter & area', topic: 'Geometry', lo: 2.5, hi: 5, pre: ['mult'],
-  guide: { title: 'Perimeter and area', steps: ['Perimeter is the distance round the outside: add all the sides.', 'Area of a rectangle = length × width. Triangle = half × base × height.', 'For an L-shape, split it into rectangles or subtract a missing corner.', 'Area is in square units, perimeter in plain units.'] },
+  guide: { title: 'Perimeter and area', steps: ['Perimeter is the distance all the way round the outside of a shape. Area is the amount of flat space inside it.', 'Example: a rectangle is 9 cm by 4 cm. Its perimeter is all four sides added: 9 + 4 + 9 + 4 = 26 cm (same as 2 × (9 + 4)).', 'Its area is length × width: 9 × 4 = 36. Area is measured in square units, so write cm² (the unit is already shown next to the answer box).', 'A triangle takes up exactly half of the rectangle around it, so its area is half × base × height. Base 10 cm, height 6 cm: ½ × 10 × 6 = 30.', 'Later, L-shaped figures: split the shape into rectangles and add them, or take the missing corner away from the full rectangle.'], tip: 'Just type the number: the unit is already shown next to the answer box.' },
   gen: (t, r) => {
     if (t < 0.4) { const w = r.i(3, 15), h = r.i(2, 12); const area = r.f() < 0.5; return num(`A rectangle is ${w} cm by ${h} cm. What is its ${area ? 'area' : 'perimeter'}?`, area ? w * h : 2 * (w + h), area ? [`Area = ${w} x ${h} = ${w * h}.`] : [`Perimeter = 2 x (${w} + ${h}) = ${2 * (w + h)}.`], { unit: area ? 'cm²' : 'cm', visual: { k: 'rect', w: `${w} cm`, h: `${h} cm` } }); }
     if (t < 0.7) { const b = r.i(4, 20), h = r.i(3, 14) * 2 / 2; const B = b % 2 === 0 ? b : b + 1; return num(`A triangle has base ${B} cm and perpendicular height ${h} cm. What is its area?`, (B * h) / 2, [`Area = ½ × base × height.`, `½ × ${B} × ${h} = ${(B * h) / 2} cm².`], { unit: 'cm²' }); }
@@ -18,7 +18,7 @@ const perim: Skill = {
 };
 const angles: Skill = {
   id: 'angles', name: 'Angle facts', topic: 'Geometry', lo: 3, hi: 6, pre: ['addsub'],
-  guide: { title: 'Angle facts', steps: ['Angles on a straight line add to 180°.', 'Angles in a triangle add to 180°. In a quadrilateral, 360°.', 'Angles around a point: 360°. Interior angles of an n-sided polygon: (n - 2) x 180°.', 'Write the fact you used. That is what earns the marks.'] },
+  guide: { title: 'Angle facts', steps: ['An angle measures a turn, in degrees (°). A full turn is 360°, a half turn (a straight line) is 180°, and a quarter turn (a right angle) is 90°.', 'The big facts: angles on a straight line add to 180°. Angles in a triangle add to 180°. Angles around a point add to 360°.', 'Example: two angles on a straight line are 65° and x. They must add to 180°, so x = 180 - 65 = 115°.', 'Example: two angles in a triangle are 40° and 75°. The third is 180 - 40 - 75 = 65°.', 'Later, polygons with more sides: the angles inside an n-sided shape add to (n - 2) × 180°. For a hexagon (6 sides): (6 - 2) × 180 = 720°.'], tip: 'Just type the number: the degree sign is already shown next to the answer box.' },
   gen: (t, r) => {
     if (t < 0.35) { const a = r.i(30, 150); return num(`Two angles on a straight line are ${a}° and x. Find x.`, 180 - a, [`Angles on a straight line add to 180°.`, `x = 180 - ${a} = ${180 - a}°.`], { unit: '°', visual: { k: 'straight', angles: [`${a}°`, 'x'] } }); }
     if (t < 0.7) { const a = r.i(30, 80), b = r.i(30, 90); return num(`Two angles in a triangle are ${a}° and ${b}°. Find the third angle.`, 180 - a - b, [`Angles in a triangle add to 180°.`, `180 - ${a} - ${b} = ${180 - a - b}°.`], { unit: '°', visual: { k: 'tri3', angles: [`${a}°`, `${b}°`, 'x'] } }); }
@@ -28,7 +28,7 @@ const angles: Skill = {
 };
 const circle: Skill = {
   id: 'circle', name: 'Circles', topic: 'Geometry', lo: 5, hi: 7, pre: ['perim', 'powers'],
-  guide: { title: 'Circle area and circumference', steps: ['Circumference = π x diameter = 2πr.', 'Area = πr^2. Square the radius first, then multiply by π.', 'Radius is half the diameter. Check which one you are given.', 'Use the π button on a calculator and round at the end.'], tip: 'Round to 1 decimal place. Small rounding differences are accepted.' },
+  guide: { title: 'Circle area and circumference', steps: ['A circle is named by two lengths: the radius r (centre to edge) and the diameter (edge to edge through the centre), which is always twice the radius.', 'π (pi, about 3.14159) is the fixed ratio between a circle\'s distance round and its diameter. It turns up in every circle formula.', 'The circumference (the distance round the edge) is 2 × π × r. Example: radius 5 cm gives 2 × π × 5 ≈ 31.4 cm.', 'The area is π × r^2: square the radius first, then multiply by π. Radius 5 cm: π × 25 ≈ 78.5.', 'If you are given the diameter, halve it first to get the radius.', 'Round only at the very end, and give the number of decimal places the question asks for.'], tip: 'Just type the number: the unit is already shown next to the answer box, and small rounding differences are accepted.' },
   gen: (t, r) => {
     const rad = r.i(2, 14); const useD = r.f() < 0.4; const lab = useD ? `${rad * 2} cm` : `${rad} cm`;
     if (t < 0.5) return num(`Find the circumference of this circle. Give your answer to 1 decimal place.`, R1(2 * Math.PI * rad), [`Radius = ${rad} cm.`, `Circumference = 2 x π x ${rad} = ${fmt(2 * Math.PI * rad, 3)}.`, `To 1 d.p.: ${R1(2 * Math.PI * rad)} cm.`], { unit: 'cm', tol: 0.11, visual: { k: 'circle', label: lab, mode: useD ? 'd' : 'r' } });
@@ -37,7 +37,7 @@ const circle: Skill = {
 };
 const pyth: Skill = {
   id: 'pyth', name: "Pythagoras' theorem", topic: 'Geometry', lo: 5.5, hi: 7.5, pre: ['powers', 'linear'],
-  guide: { title: "Pythagoras' theorem", steps: ['Only for right-angled triangles. The hypotenuse c is opposite the right angle and is the longest side.', 'a^2 + b^2 = c^2.', 'Finding the long side: add the squares, then square root.', 'Finding a short side: subtract the squares, then square root.'] },
+  guide: { title: 'Pythagoras\' theorem', steps: ['Pythagoras\' theorem works only on right-angled triangles (ones with a 90° corner). The longest side, opposite the right angle, is called the hypotenuse.', 'The theorem: a^2 + b^2 = c^2, where a and b are the two short sides and c is the hypotenuse. The squares of the short sides add up to the square of the long side.', 'Example finding the hypotenuse: the short sides are 3 cm and 4 cm. 3^2 + 4^2 = 9 + 16 = 25, so c^2 = 25 and c = sqrt(25) = 5 cm.', 'Example finding a short side: the hypotenuse is 13 cm and one short side is 5 cm. b^2 = 13^2 - 5^2 = 169 - 25 = 144, so b = sqrt(144) = 12 cm.', 'Long side: add the squares, then square root. Short side: subtract the squares, then square root.', 'Later, the answer is not a whole number; give it to the number of decimal places asked for.'], tip: 'Just type the number: the unit is already shown next to the answer box.' },
   gen: (t, r) => {
     const trip = r.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10], [7, 24, 25], [9, 12, 15]]); const k = t < 0.3 ? 1 : r.i(1, 3);
     if (t < 0.5) { const [a, b, c] = trip.map(v => v * k); const long = r.f() < 0.5; return num(long ? `Find the hypotenuse of this right-angled triangle.` : `Find the missing short side of this right-angled triangle.`, long ? c : b, long ? [`c^2 = ${a}^2 + ${b}^2 = ${a * a} + ${b * b} = ${c * c}.`, `c = sqrt(${c * c}) = ${c}.`] : [`b^2 = ${c}^2 - ${a}^2 = ${c * c} - ${a * a} = ${b * b}.`, `b = sqrt(${b * b}) = ${b}.`], { unit: 'cm', visual: long ? { k: 'rtri', v: `${a} cm`, b: `${b} cm`, c: '?' } : { k: 'rtri', v: `${a} cm`, b: '?', c: `${c} cm` } }); }
@@ -49,7 +49,7 @@ const pyth: Skill = {
 };
 const trig: Skill = {
   id: 'trig', name: 'Right-angled trigonometry', topic: 'Geometry', lo: 7, hi: 9, pre: ['pyth', 'linear'],
-  guide: { title: 'SOHCAHTOA', steps: ['Label the sides: Hypotenuse (opposite the right angle), Opposite (across from your angle), Adjacent (next to it).', 'Sin = O/H, Cos = A/H, Tan = O/A.', 'Pick the ratio that uses the two sides you care about. Write the equation, then rearrange.', 'To find an angle use the inverse (sin⁻¹, cos⁻¹, tan⁻¹). Calculator in degree mode!'] },
+  guide: { title: 'Right-angled trigonometry (SOHCAHTOA)', steps: ['Trigonometry links the angles of a right-angled triangle to its side lengths. Label the three sides from your angle: the hypotenuse (opposite the right angle, the longest), the opposite (across from your angle) and the adjacent (next to your angle).', 'Three ratios do the work: sin of the angle = opposite ÷ hypotenuse, cos = adjacent ÷ hypotenuse, tan = opposite ÷ adjacent. The word SOHCAHTOA keeps them in order.', 'Example: the hypotenuse is 10 cm and you want the side opposite a 30° angle. Opposite and hypotenuse means sin: sin 30° = x/10.', 'Rearrange: x = 10 × sin 30°. A calculator gives sin 30° = 0.5, so x = 5 cm.', 'Pick the ratio that joins the side you know to the side you want.', 'Later, finding an angle from two sides: use the inverse buttons (sin^-1, cos^-1, tan^-1). If tan x = 3/4, then x = tan^-1(0.75) ≈ 36.9°. Make sure the calculator is in degree mode.'], tip: 'Just type the number: the unit is already shown next to the answer box.' },
   gen: (t, r) => {
     const ang = r.pick([25, 30, 35, 40, 50, 55, 60, 65]), len = r.i(5, 20);
     if (t < 0.5) { const O = R1(len * Math.sin(D(ang))); return num(`Find the side marked x. Give your answer to 1 decimal place.`, O, [`We know the hypotenuse (${len}) and want the opposite side: use sin.`, `sin ${ang}° = x/${len}, so x = ${len} x sin ${ang}°.`, `x = ${fmt(len * Math.sin(D(ang)), 3)} ≈ ${O} cm.`], { unit: 'cm', tol: 0.11, visual: { k: 'rtri', v: 'x', b: '', c: `${len} cm`, ang: `${ang}°` } }); }
@@ -60,7 +60,7 @@ const trig: Skill = {
 };
 const vol: Skill = {
   id: 'vol', name: 'Volume', topic: 'Geometry', lo: 5, hi: 7.5, pre: ['perim', 'circle'],
-  guide: { title: 'Volume of solids', steps: ['Rectangular box: length × width × height.', 'Prism or cylinder: area of the cross-section × length. Cylinder = πr^2h.', 'Make sure all lengths are in the same unit.', 'Volume is in cubic units.'] },
+  guide: { title: 'Volume of solids', steps: ['Volume is the amount of space inside a 3D shape, measured in cubic units like cm³.', 'A rectangular box: multiply the three edge lengths. Example: 5 cm by 3 cm by 2 cm is 5 × 3 × 2 = 30 cm³.', 'A prism (a shape with the same slice all the way through, like a cylinder) is area of the end × length.', 'Example: a cylinder with radius 3 cm and height 10 cm. The circular end has area π × 3^2 ≈ 28.27, so the volume is 28.27 × 10 ≈ 283 cm³ (to the nearest whole number).', 'Check that every length is in the same unit before multiplying.'], tip: 'Just type the number: the unit is already shown next to the answer box.' },
   gen: (t, r) => {
     if (t < 0.5) { const l = r.i(3, 15), w = r.i(2, 10), h = r.i(2, 9); return num(`Find the volume of this rectangular box.`, l * w * h, [`Volume = ${l} x ${w} x ${h}.`, `= ${l * w} x ${h} = ${l * w * h} cm³.`], { unit: 'cm³', visual: { k: 'cuboid', l: `${l} cm`, w: `${w} cm`, h: `${h} cm` } }); }
     const rad = r.i(2, 8), h = r.i(4, 15); const v = Math.PI * rad * rad * h;
@@ -70,7 +70,7 @@ const vol: Skill = {
 // ---------- Graphs ----------
 const gradient: Skill = {
   id: 'gradient', name: 'Straight-line graphs', topic: 'Graphs', lo: 5, hi: 8, pre: ['negs', 'linear'],
-  guide: { title: 'Straight-line graphs', steps: ['y = mx + c: m is the slope (steepness), c is where it crosses the y-axis.', 'Slope = change in y ÷ change in x between two points.', 'To read a value, go along to the x, up to the line, across to the y.', 'Parallel lines share a slope. Perpendicular slopes multiply to -1.'], tip: 'Equation answers: type like 2x+1.' },
+  guide: { title: 'Straight-line graphs', steps: ['A straight-line graph shows an equation like y = 2x + 1 as a picture: every point on the line fits the equation.', 'In y = mx + c, the number m is the slope (how steep, how much y changes for each step right) and c is where the line crosses the vertical y-axis.', 'Example reading a value: to find y when x = 2, go to 2 on the horizontal axis, go straight up to the line, then across to the y-axis and read the number.', 'Example finding the slope from two points, (1, 3) and (3, 7): slope = change in y ÷ change in x = (7 - 3) ÷ (3 - 1) = 4 ÷ 2 = 2.', 'Example finding the equation of a drawn line: it crosses the y-axis at 1, so c = 1. One step right climbs 2, so m = 2. The equation is y = 2x + 1.', 'Later, parallel lines share the same slope, and perpendicular slopes multiply to -1 (so a line perpendicular to y = 3x + 2 has slope -1/3).'], tip: 'Type an equation answer like y = 2x + 1 (or just 2x+1 if only the right side is asked for).' },
   gen: (t, r) => {
     const m = r.pick([-3, -2, -1, 1, 2, 3, 0.5, -0.5]), c = r.i(-4, 5);
     const g = { k: 'graph' as const, line: { m, c }, xr: [-5, 5] as [number, number], yr: [-10, 10] as [number, number] };
@@ -85,7 +85,7 @@ const gradient: Skill = {
 // ---------- Statistics & probability ----------
 const average: Skill = {
   id: 'average', name: 'Averages & range', topic: 'Statistics', lo: 3, hi: 5.5, pre: ['addsub', 'divi'],
-  guide: { title: 'Mean, median, mode and range', steps: ['Mean: add them all up, divide by how many there are.', 'Median: sort the values, take the middle one (or the midpoint of the middle two).', 'Mode: the most common value. Range: biggest minus smallest.'] },
+  guide: { title: 'Mean, median, mode and range', steps: ['Averages sum up a list of numbers with one typical value. There are three kinds, plus the range, which is not an average at all.', 'Mean: add everything, divide by how many there are. Example: for 4, 7, 9 the total is 20 and there are 3 values, so the mean is 20 ÷ 3 ≈ 6.7.', 'Median: sort the list and take the middle value. For 2, 4, 9 the median is 4. With an even count, take the midpoint of the middle two: for 2, 4, 9, 12 it is (4 + 9) ÷ 2 = 6.5.', 'Mode: the value that appears most often. A list can have no mode.', 'Range: biggest minus smallest. For 2, 4, 9, 12 it is 12 - 2 = 10. It says how spread out the values are.'] },
   gen: (t, r) => {
     const n = t < 0.5 ? 5 : r.pick([6, 7]); const v = Array.from({ length: n }, () => r.i(2, 9 + Math.round(t * 30)));
     const type = r.pick(['mean', 'median', 'range']);
@@ -98,7 +98,7 @@ const average: Skill = {
 };
 const bars: Skill = {
   id: 'bars', name: 'Reading charts', topic: 'Statistics', lo: 2, hi: 4, pre: ['addsub'],
-  guide: { title: 'Read a bar chart', steps: ['Check the scale on the vertical axis: what does each gridline count?', 'Read the top of the bar across to the axis.', 'For totals, add the bars. For differences, subtract.'] },
+  guide: { title: 'Read a bar chart', steps: ['A bar chart shows amounts as bars: the taller the bar, the bigger the amount.', 'Start with the scale on the vertical axis: check what each gridline counts (1s, 2s, 5s, 10s) before reading anything.', 'To read a bar, follow its top across to the axis. Example: if the Tuesday bar reaches the line for 10, Tuesday has 10.', 'To compare two bars, subtract: Monday 6 and Friday 15 differ by 15 - 6 = 9. If the question asks "how many more for Friday than Monday", the answer is positive 9; asked the other way round it is -9.', 'For a total, add the bars.'] },
   gen: (t, r) => {
     const labels = r.pick([['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], ['Cats', 'Dogs', 'Fish', 'Birds', 'Rabbits'], ['Red', 'Blue', 'Green', 'Yellow', 'Pink']]);
     const step = r.pick([2, 5, 10]); const values = labels.map(() => step * r.i(1, 8));
@@ -110,7 +110,7 @@ const bars: Skill = {
 };
 const prob: Skill = {
   id: 'prob', name: 'Probability', topic: 'Statistics', lo: 4, hi: 7.5, pre: ['fsimp', 'fmul'],
-  guide: { title: 'Probability', steps: ['P(event) = number of ways it can happen ÷ total outcomes.', 'The probabilities of all outcomes add to 1.', '"And" with independent events: multiply. "Or" for exclusive events: add.', 'Without replacement: the total (and sometimes the count) drops after each pick.'], tip: 'Enter fractions like 3/10.' },
+  guide: { title: 'Probability', steps: ['Probability is the chance of something happening, written as a fraction from 0 (impossible) to 1 (certain).', 'The rule: probability = the number of ways it can happen ÷ the total number of outcomes. Example: a bag has 3 red and 7 blue counters. P(red) = 3/10, because 3 of the 10 counters are red.', 'Simplify the fraction if you can, and remember every probability sits between 0 and 1.', 'Two events both happening: multiply the probabilities. Example: a counter is picked and put back, then another is picked. P(both red) = 3/10 × 3/10 = 9/100.', 'Later, picks without putting back: the second pick has one fewer counter in the bag and maybe one fewer red, so P(both red) = 3/10 × 2/9 = 6/90 = 1/15.'], tip: 'Type fractions like 3/10, in simplest form.' },
   gen: (t, r) => {
     const red = r.i(2, 7), blue = r.i(2, 7), green = r.i(1, 5), tot = red + blue + green;
     const bag = { k: 'emoji' as const, items: [{ e: '🔴', n: red }, { e: '🔵', n: blue }, { e: '🟢', n: green }] };
@@ -123,7 +123,7 @@ const prob: Skill = {
 };
 const counting: Skill = {
   id: 'counting', name: 'Counting arrangements', topic: 'Statistics', lo: 6, hi: 8.5, pre: ['mult', 'prob'],
-  guide: { title: 'Counting outcomes', steps: ['Product rule: multiply the number of choices at each stage.', 'Arranging n different things in a line: n! = n × (n-1) × ... × 1.', 'Choosing r from n where order does not matter: nCr = n! ÷ (r!(n-r)!).'] },
+  guide: { title: 'Counting arrangements', steps: ['These questions count how many ways something can happen, without listing every way.', 'The product rule: multiply the number of choices at each stage. Example: 3 drinks, 4 snacks and 2 desserts give 3 × 4 × 2 = 24 different meals.', 'Arranging n different things in a line: the first place has n choices, the next n - 1, and so on, so n! (n factorial) orders. Example: 4 people in a line: 4! = 4 × 3 × 2 × 1 = 24.', 'Later, choosing a team where order does not matter, like 2 from 5 people. Count the ordered ways (5 × 4 = 20), then divide by the orders of each team (2! = 2): 20 ÷ 2 = 10 teams.'] },
   gen: (t, r) => {
     if (t < 0.4) { const a = r.i(2, 5), b = r.i(2, 6), c = r.i(2, 4); return num(`A café ☕ offers ${a} drinks, ${b} snacks and ${c} desserts. How many different meals have one of each?`, a * b * c, [`Multiply the choices: ${a} x ${b} x ${c} = ${a * b * c}.`]); }
     if (t < 0.7) { const n = r.i(4, 7); let f = 1; for (let i = 2; i <= n; i++) f *= i; return num(`In how many different orders can ${n} people stand in a line?`, f, [`${n}! = ${Array.from({ length: n }, (_, i) => n - i).join(' x ')} = ${f}.`]); }
@@ -134,7 +134,7 @@ const counting: Skill = {
 // ---------- Advanced ----------
 const radicals: Skill = {
   id: 'surds', name: 'Radicals', topic: 'Advanced', lo: 7.5, hi: 9, pre: ['powers', 'hcflcm'],
-  guide: { title: 'Simplify radicals', steps: ['Find the largest square number that divides into the number under the root.', 'Split: sqrt(72) = sqrt(36 × 2) = sqrt(36) × sqrt(2) = 6sqrt(2).', 'To add radicals, they need the same root: 3sqrt(2) + 5sqrt(2) = 8sqrt(2).'], tip: 'Type 6sqrt(2) or 6√2.' },
+  guide: { title: 'Simplify radicals', steps: ['A radical like sqrt(2) is the exact value of a square root that is not a whole number. sqrt(2) × sqrt(2) = 2 exactly.', 'Simplifying means pulling out any square factor hiding inside. Example: write sqrt(72) as a sqrt(b) with b as small as possible.', 'Find the biggest square number that divides 72: that is 36 (36 × 2 = 72).', 'Split the root: sqrt(72) = sqrt(36) × sqrt(2) = 6sqrt(2), because sqrt(36) = 6. That is the finished answer.', 'Later, adding radicals works only when the roots match, like collecting like terms: 3sqrt(2) + 5sqrt(2) = 8sqrt(2), but sqrt(2) + sqrt(3) cannot combine.'], tip: 'Type 6sqrt(2) or 6√2.' },
   gen: (t, r) => {
     const s = r.pick([4, 9, 16, 25, 36, 49]), k = r.pick([2, 3, 5, 6, 7]); const root = Math.sqrt(s);
     if (t < 0.6) return { prompt: `Write sqrt(${s * k}) in the form a sqrt(b), where b is as small as possible.`, kind: 'expr', ans: `${root}sqrt(${k})`, disp: `${root}√${k}`, mustMatch: new RegExp(`sqrt\\(?${k}\\)?$`), mustMsg: 'Simplify fully so the number under the root is as small as it can be.', steps: [`The biggest square dividing ${s * k} is ${s}.`, `sqrt(${s * k}) = sqrt(${s}) × sqrt(${k}) = ${root}sqrt(${k}).`] };
@@ -144,7 +144,7 @@ const radicals: Skill = {
 };
 const logs: Skill = {
   id: 'logs', name: 'Logarithms', topic: 'Advanced', lo: 7.5, hi: 9.5, pre: ['powers'],
-  guide: { title: 'Logarithms', steps: ['log_a(b) asks: what power of a gives b?', 'log_2(8) = 3 because 2^3 = 8.', 'Laws: log(x) + log(y) = log(xy). log(x) - log(y) = log(x/y). log(x^n) = n log(x).'] },
+  guide: { title: 'Logarithms', steps: ['A logarithm is a question in disguise: log_2(8) asks "2 to what power makes 8?" The answer is 3, because 2^3 = 8.', 'So log and "to the power" undo each other. If 5^x = 25, then x = log_5(25) = 2.', 'Example: Work out log_3(81). Ask: 3 to what power is 81? 3^4 = 81, so the answer is 4.', 'Written without a small base number, log usually means base 10: log(1000) = 3 because 10^3 = 1000.', 'Later, the log laws: logs turn multiplying into adding. log(a) + log(b) = log(a × b), so log(2) + log(5) = log(10). Similarly log(a) - log(b) = log(a ÷ b) and log(a^n) = n × log(a).'] },
   gen: (t, r) => {
     const base = r.pick([2, 3, 5, 10]), p = r.i(2, base === 10 ? 4 : 5);
     if (t < 0.5) return num(`Work out log_${base}(${base ** p}).`, p, [`What power of ${base} gives ${base ** p}?`, `${base}^${p} = ${base ** p}, so the answer is ${p}.`]);
@@ -155,7 +155,7 @@ const logs: Skill = {
 };
 const diff: Skill = {
   id: 'diff', name: 'Differentiation', topic: 'Calculus', lo: 8, hi: 10, pre: ['powers', 'expand'],
-  guide: { title: 'Differentiate', steps: ['Power rule: x^n becomes n x^(n-1). Multiply the front number by the power, then reduce the power by 1.', 'A constant differentiates to 0. kx differentiates to k.', 'Differentiate each term separately.', 'For stationary points set dy/dx = 0 and solve.'], tip: 'Type like 6x^2 - 4x + 5.' },
+  guide: { title: 'Differentiate, step by step', steps: ['Differentiation finds the slope of a curve: how fast y changes as x changes. The answer is written dy/dx (said "d y by d x").', 'The power rule does almost everything: x^n becomes n × x^(n-1). Bring the power down in front, then take 1 off the power.', 'Example: differentiate y = 2x^3 + 5x + 7, one term at a time.', 'First term: 2x^3. Bring the 3 down: 3 × 2 = 6. Lower the power by 1: 6x^2.', 'Second term: 5x is 5x^1, and the rule gives 5 × x^0 = 5. So 5x becomes just 5.', 'A plain number like 7 does not change as x changes, so it becomes 0.', 'Put it together: dy/dx = 6x^2 + 5.', 'Later, finding where a curve is flat (a stationary point): differentiate, set dy/dx = 0, and solve for x.'], tip: 'Type the answer like 6x^2 - 4x + 5, and powers with ^.' },
   gen: (t, r) => {
     const a = r.i(1, 6), b = r.i(2, 9), c = r.i(-9, 9) || 4, d = r.i(2, 5);
     if (t < 0.5) return { prompt: `Differentiate y = ${poly([[a, 'x^3'], [b, 'x'], [c, '']])} with respect to x.`, kind: 'expr', ans: poly([[3 * a, 'x^2'], [b, '']]), disp: `dy/dx = ${poly([[3 * a, 'x^2'], [b, '']])}`, steps: [`${a === 1 ? '' : a}x^3 becomes ${3 * a}x^2 (3 x ${a} = ${3 * a}, power down by 1).`, `${b}x becomes ${b}.`, `The constant ${c} becomes 0.`, `dy/dx = ${poly([[3 * a, 'x^2'], [b, '']])}.`] };
@@ -167,7 +167,7 @@ const diff: Skill = {
 };
 const integ: Skill = {
   id: 'integ', name: 'Integration', topic: 'Calculus', lo: 8.5, hi: 10, pre: ['diff'],
-  guide: { title: 'Integrate', steps: ['Reverse power rule: x^n becomes x^(n+1) ÷ (n+1).', 'Integrate each term. For indefinite integrals add + c (you may leave it out here).', 'Definite integral: integrate, put in the top limit, subtract the value at the bottom limit.'], tip: 'Type like x^3 + 2x. Leave off + c.' },
+  guide: { title: 'Integrate, step by step', steps: ['Integration is differentiation backwards. Since x^2 differentiates to 2x, integrating 2x brings you back to x^2. The symbol ∫ just means "integrate this".', 'The reverse power rule: x^n becomes x^(n+1) ÷ (n+1). Raise the power by 1, then divide by the new power.', 'Example: find ∫ (6x^2 + 4x) dx, one term at a time.', 'First term: 6x^2. Raise the power: 6x^3. Divide by 3: 2x^3.', 'Second term: 4x. Raise the power: 4x^2. Divide by 2: 2x^2.', 'So the integral is 2x^3 + 2x^2 (+ c, a stand-in for any constant, which you can leave out here). Check by differentiating: you get 6x^2 + 4x back.', 'Later, a definite integral has limits (numbers on the ∫): integrate as usual, work out the value at the top limit, and subtract the value at the bottom one.'], tip: 'Type the answer like x^3 + 2x, and leave off + c.' },
   gen: (t, r) => {
     const a = r.i(1, 4), b = r.i(1, 5);
     if (t < 0.55) return { prompt: `Find ∫ (${poly([[3 * a, 'x^2'], [2 * b, 'x']])}) dx. (Leave out + c.)`, kind: 'expr', ans: poly([[a, 'x^3'], [b, 'x^2']]), disp: `${poly([[a, 'x^3'], [b, 'x^2']])} + c`, steps: [`${3 * a}x^2 → ${3 * a}x^3 ÷ 3 = ${a}x^3.`, `${2 * b}x → ${2 * b}x^2 ÷ 2 = ${b}x^2.`, `Answer: ${poly([[a, 'x^3'], [b, 'x^2']])} + c.`] };
@@ -177,7 +177,7 @@ const integ: Skill = {
 };
 const trigv: Skill = {
   id: 'trigv', name: 'Exact trig values', topic: 'Advanced', lo: 7.5, hi: 9, pre: ['trig', 'fsimp'],
-  guide: { title: 'Exact trig values', steps: ['Know: sin 30° = 1/2, cos 60° = 1/2, tan 45° = 1, sin 90° = 1, cos 0° = 1.', 'Sketch the sin/cos graphs, or use the CAST diagram, to find other angles in 0 to 360.', 'Solutions of sin x = k: x and 180 - x. Cos: x and 360 - x.'] },
+  guide: { title: 'Exact trig values', steps: ['A few angles have exact trig values worth memorising: sin 30° = 1/2, cos 60° = 1/2, tan 45° = 1, sin 90° = 1, cos 0° = 1, sin 0° = 0 and cos 90° = 0.', '"Exact" means give the value as a fraction or whole number, not a calculator decimal.', 'Example: What is the exact value of cos 60°? It is one of the memorised ones: 1/2.', 'Later, solving something like sin x = 1/2 for 0° to 360°. One answer is the angle you know: x = 30°.', 'The sine wave is positive again on the other side of its peak, at 180° - 30° = 150°. So the two answers are 30° and 150°.'], tip: 'Type a fraction like 1/2, or several answers separated by a comma.' },
   gen: (t, r) => {
     if (t < 0.5) { const o = r.pick([['sin 30°', 1, 2], ['cos 60°', 1, 2], ['tan 45°', 1, 1], ['sin 90°', 1, 1], ['cos 0°', 1, 1], ['cos 90°', 0, 1], ['sin 0°', 0, 1]]) as [string, number, number]; return { prompt: `What is the exact value of ${o[0]}?`, kind: 'frac', ans: [o[1], o[2]], disp: o[2] === 1 ? `${o[1]}` : `${o[1]}/${o[2]}`, note: 'Give a fraction like 1/2 or a whole number', steps: [`This is one of the values to remember: ${o[0]} = ${o[2] === 1 ? o[1] : o[1] + '/' + o[2]}.`] }; }
     const a = r.pick([30, 150 - 120]); return { prompt: `Solve sin x = 1/2 for 0° ≤ x ≤ 360°.`, kind: 'set', ans: [30, 150], disp: '30, 150', note: 'Give both answers, separated by a comma', steps: [`sin⁻¹(0.5) = 30°.`, `Sine is also positive in the second quadrant: 180 - 30 = 150°.`, `x = 30° or 150°.`] };

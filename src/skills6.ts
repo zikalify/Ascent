@@ -7,7 +7,7 @@ const GRID = { xr: [-6, 6] as [number, number], yr: [-6, 6] as [number, number] 
 
 const plotpts: Skill = {
   id: 'plotpts', name: 'Plot points', topic: 'Graphs', lo: 2.5, hi: 4.5, pre: ['negs'],
-  guide: { title: 'Plotting coordinates', steps: ['A point is (x, y). x is across, y is up.', 'Start at the origin (0, 0). Move along the x-axis first, then up or down.', 'Tap the grid to place a point. Drag it to move it. Tap a point to remove it.'], tip: 'Negative x goes left, negative y goes down.' },
+  guide: { title: 'Plot points on the grid', steps: ['Every point is written (x, y): the first number is how far across, the second how far up. (3, 2) means 3 right and 2 up from the centre (the origin).', 'Negative numbers go the other way: (-3, 2) is 3 left and 2 up, and (3, -2) is 3 right and 2 down.', 'Example: plot (4, -1). Start at the centre, go 4 right, then 1 down. Tap that square of the grid to place the point.', 'Place every point the question lists. Drag a point to move it, and tap a placed point to remove it.'], tip: 'Negative x goes left, negative y goes down.' },
   gen: (t, r) => {
     const n = t < 0.5 ? 2 : 3; const pts: number[][] = [];
     while (pts.length < n) { const p = [r.i(-5, 5), r.i(-5, 5)]; if (!pts.some(q => q[0] === p[0] && q[1] === p[1])) pts.push(p); }
@@ -16,7 +16,7 @@ const plotpts: Skill = {
 };
 const plotline: Skill = {
   id: 'plotline', name: 'Plot a straight line', topic: 'Graphs', lo: 4, hi: 6.5, pre: ['gradient', 'plotpts'],
-  guide: { title: 'Drawing y = mx + c', steps: ['c is where the line crosses the y-axis: plot (0, c).', 'm is the slope: from that point go 1 across and m up.', 'Place two points on the line. The line is drawn through them.'], tip: 'Check a third value of x to be sure.' },
+  guide: { title: 'Draw a straight line', steps: ['The equation y = mx + c describes a straight line: c is where it crosses the vertical axis, and m is the slope (how far up it goes for each step right).', 'Example: draw y = 2x + 1. Put x = 0 in: y = 1, so the line passes through (0, 1). Place a point there.', 'Put x = 1 in: y = 3, so the line also passes through (1, 3). Place a second point there and the line is drawn through them.', 'Any two points on the line will do; these two are just the easiest to work out.', 'A negative slope goes down as you move right: y = -x + 1 passes through (0, 1) and (1, 0).'], tip: 'Check with a third x value if you are unsure: its point must sit on the drawn line.' },
   gen: (t, r) => {
     const m = t < 0.4 ? r.pick([1, 2, -1, -2, 3]) : r.pick([1, 2, -1, -2, 3, -3, 0]), c = r.i(-3, 3);
     return { prompt: `Draw the line ${lineEq(m, c)}.`, kind: 'plot', plot: { mode: 'line', ...GRID }, ans: { m, c }, disp: `the line through (0, ${iS(c)}) and (1, ${iS(m + c)})`, steps: [`When x = 0, y = ${iS(c)}. Plot (0, ${iS(c)}).`, `When x = 1, y = ${iS(m + c)}. Plot (1, ${iS(m + c)}).`, 'Place those two points. The line is drawn through them.'] };
@@ -24,7 +24,7 @@ const plotline: Skill = {
 };
 const plotroots: Skill = {
   id: 'plotroots', name: 'Plot where a curve crosses the x-axis', topic: 'Graphs', lo: 6.5, hi: 8.5, pre: ['quad', 'plotpts'],
-  guide: { title: 'Roots on a graph', steps: ['The curve crosses the x-axis where y = 0.', 'Solve the equation for x.', 'Each root is a point (x, 0). Place them on the x-axis.'], tip: 'Factor first when you can.' },
+  guide: { title: 'Mark where a curve crosses the x-axis', steps: ['A curve crosses the x-axis exactly where y = 0, so the question is really "solve the equation with y set to 0".', 'Example: mark where y = x^2 - x - 6 crosses the x-axis. Set y = 0: x^2 - x - 6 = 0.', 'Factor: find two numbers that multiply to -6 and add to -1. That is -3 and 2, giving (x - 3)(x + 2) = 0.', 'Each bracket can be 0, so x = 3 or x = -2.', 'Mark the points (3, 0) and (-2, 0) on the grid: both sit on the x-axis itself.'], tip: 'Factoring first is usually the quickest way in.' },
   gen: (t, r) => {
     let a = r.i(-4, 4), b = r.i(-4, 4); if (a === b) b = a + 1; if (a > b) [a, b] = [b, a];
     const s = -(a + b), p = a * b;
@@ -34,7 +34,7 @@ const plotroots: Skill = {
 };
 const plotint: Skill = {
   id: 'plotint', name: 'Plot where a line meets a parabola', topic: 'Graphs', lo: 8, hi: 10, pre: ['plotroots', 'simult'],
-  guide: { title: 'Intersection points', steps: ['Set the two expressions for y equal to each other.', 'Rearrange to a quadratic in x and solve it.', 'Put each x back into the line to get its y. Place both points.'], tip: 'A line can meet a parabola twice, once or never. Here it meets twice.' },
+  guide: { title: 'Mark where a line meets a parabola', steps: ['A parabola is the U-shaped curve of y = x^2. Where a straight line meets it, both equations give the same y, so set them equal.', 'Example: mark where y = x^2 meets y = 3x - 2. Set them equal: x^2 = 3x - 2.', 'Move everything to one side: x^2 - 3x + 2 = 0.', 'Factor: two numbers that multiply to 2 and add to -3 are -1 and -2, so (x - 1)(x - 2) = 0, giving x = 1 or x = 2.', 'Get each y from the easier equation, the line: x = 1 gives y = 1, and x = 2 gives y = 4.', 'Mark (1, 1) and (2, 4) on the grid.'], tip: 'A line can meet a parabola twice, once or never; in these questions it meets twice.' },
   gen: (t, r) => {
     let a = r.i(-3, 3), b = r.i(-3, 3); if (a === b) b = a + 2;
     // parabola y = x^2, line through (a, a^2) and (b, b^2): y = (a+b)x - ab

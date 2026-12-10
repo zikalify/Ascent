@@ -1,21 +1,41 @@
-// Build: node build.mjs  (needs esbuild; React is taken from kit.js, path below)
-import { createRequire } from 'module';
-const require = createRequire(import.meta.url);
-const esbuild = require(process.env.ESBUILD || '/usr/lib/node_modules/tsx/node_modules/esbuild');
-const kit = process.env.KIT || '/skills/platform/files/render/page-kit/kit.js';
-const names = ['useState','useEffect','useLayoutEffect','useMemo','useCallback','useRef','useId','useReducer','useContext','createElement','createContext','Fragment','forwardRef','memo','Children','isValidElement','cloneElement','StrictMode'];
-const shims = {
-  react: `import { React } from ${JSON.stringify(kit)}; export default React; export const { ${names.join(',')} } = React;`,
-  'react/jsx-runtime': `import { ReactJsxRuntime as j } from ${JSON.stringify(kit)}; export const { jsx, jsxs, Fragment } = j;`,
-  'react-dom/client': `import { ReactDomClient as d } from ${JSON.stringify(kit)}; export const { createRoot } = d;`,
-};
-await esbuild.build({
-  entryPoints: ['src/main.tsx'], bundle: true, minify: true, format: 'iife', outfile: 'dist/app.js', jsx: 'automatic',
-  define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'info',
-  plugins: [{ name: 'shim', setup(b) {
-    b.onResolve({ filter: /^(react|react\/jsx-runtime|react-dom\/client)$/ }, a => ({ path: a.path, namespace: 'shim' }));
-    b.onLoad({ filter: /.*/, namespace: 'shim' }, a => ({ contents: shims[a.path], loader: 'js', resolveDir: '/' }));
-  } }],
+// Standalone build for the Ascent maths trainer zip.
+// Bundles src/main.tsx with a local shim for @instinct/files.
+import { build } from 'esbuild';
+import { mkdirSync, writeFileSync } from 'fs';
+
+mkdirSync('dist', { recursive: true });
+mkdirSync('shim', { recursive: true });
+
+writeFileSync('shim/instinct-files.ts', `
+import React, { useState, useEffect } from 'react';
+export function FileRouter({ children }: { children: React.ReactNode }) { return React.createElement(React.Fragment, null, children); }
+export function useLocalState<T>(key: string, initial: T): [T, (v: T | ((p: T) => T)) => void, boolean] {
+  const [val, setVal] = useState<T>(() => {
+    try { const s = localStorage.getItem(key); if (s != null) return JSON.parse(s); } catch { /* ignore */ }
+    return initial;
+  });
+  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* ignore */ } }, [key, val]);
+  return [val, setVal, { ready: true }];
+}
+`);
+
+await build({
+  entryPoints: ['src/main.tsx'],
+  bundle: true,
+  outfile: 'dist/app.js',
+  format: 'iife',
+  minify: true,
+  jsx: 'automatic',
+  alias: { '@instinct/files': './shim/instinct-files.ts' },
+  loader: { '.png': 'dataurl', '.jpg': 'dataurl' },
+  define: { 'process.env.NODE_ENV': '"production"' },
+  logLevel: 'info',
 });
-await esbuild.build({ entryPoints: ['src/style.css'], bundle: true, minify: true, outfile: 'dist/app.css', loader: { '.css': 'css' }, logLevel: 'info' });
-console.log('Done');
+await build({
+  entryPoints: ['src/style.css'],
+  bundle: true,
+  outfile: 'dist/app.css',
+  minify: true,
+  logLevel: 'info',
+});
+console.log('built');

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#f6f4ee"/>
+  <g stroke="#d8d4c8" stroke-width="2">
+    <path d="M0 64H512M0 128H512M0 192H512M0 256H512M0 320H512M0 384H512M0 448H512"/>
+    <path d="M64 0V512M128 0V512M192 0V512M256 0V512M320 0V512M384 0V512M448 0V512"/>
+  </g>
+  <text x="256" y="330" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="bold" font-size="300" text-anchor="middle" fill="#1c1c1e">A</text>
+  <g>
+    <rect x="96" y="400" width="320" height="34" fill="#fffdf8" stroke="#1c1c1e" stroke-width="4"/>
+    <g stroke="#1c1c1e" stroke-width="4">
+      <path d="M96 400v18M128 400v12M160 400v12M192 400v12M224 400v18M256 400v12M288 400v12M320 400v12M352 400v18M384 400v12M416 400v12"/>
+    </g>
+  </g>
+  <circle cx="398" cy="138" r="17" fill="#b8381c"/>
+  <path d="M398 155 L410 196" stroke="#b8381c" stroke-width="6" stroke-linecap="round"/>
+</svg>

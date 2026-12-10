@@ -1,19 +1,24 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ascent</title>
-<meta name="theme-color" content="#1b2433">
-<meta name="description" content="Adaptive maths practice.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="dist/app.css">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Ascent — Adaptive Maths Trainer</title>
+<meta name="description" content="An adaptive maths trainer with 92 skills from basics to graduate level, with a step-by-step guide for every skill." />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/favicon.ico" sizes="32x32" />
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="theme-color" content="#f6f4ee" />
+<link rel="stylesheet" href="dist/app.css" />
 </head>
 <body>
 <div id="root"></div>
-<script src="dist/app.js"></script>
+<script src="dist/app.js" defer></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
 </body>
 </html>

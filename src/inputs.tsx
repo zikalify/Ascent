@@ -4,7 +4,7 @@ import { MathText, needsTypeset, typeset } from './mathtext';
 
 export interface Key { label: string; ins: string; back?: number }
 const K = (label: string, ins = label, back = 0): Key => ({ label, ins, back });
-const CUR = /[£$€₱¥₹₩]/;
+const CURSYM = /^[£$€₱¥₹₩]$/;
 const BASE: Record<string, Key[]> = {
   num: [K('−'), K('/'), K('.'), K('%')], frac: [K('/'), K('−')], set: [K('−'), K(','), K('/'), K('.')], list: [K('−'), K(','), K(':'), K('.')], sf: [K('×10^', '×10^'), K('−'), K('.')],
   matrix: [K('−'), K('/'), K('.')], tuple: [K('−'), K('/'), K('.')], complex: [K('−'), K('/'), K('.')], interval: [K('−'), K('/'), K('.'), K('∞')],
@@ -28,8 +28,6 @@ export function keysFor(q: Q): Key[] {
   if (q.pad === 'calc') {
     keys = [...CALC, ...(q.useE ? [K('e'), K('ln', 'ln()', 1)] : []), K('('), K(')'), K('−'), K('+'), K('.')];
   }
-  const cur = (q.unit && /^[£$€₱¥₹₩]$/.test(q.unit)) ? q.unit : (q.prompt.match(CUR) || [])[0];
-  if (cur) keys = [K(cur), ...keys.filter(k => k.ins !== cur)];
   return keys;
 }
 
@@ -204,13 +202,17 @@ export function AnswerArea({ q, value, onChange, disabled, onSubmit, inputRef }:
     );
   }
   const braces = kind === 'set';
+  const unitPre = q.unit && CURSYM.test(q.unit);
+  const unitSuf = q.unit && !unitPre;
   return (
     <>
       <div className="mq-inputrow">
-        <div className={braces ? 'mq-setin' : undefined}>
+        <div className={braces || q.unit ? 'mq-setin' : undefined}>
           {braces && <span className="mq-par">{'{'}</span>}
-          <input ref={inputRef} className="mq-input" inputMode={modeFor(q)} value={value} disabled={disabled} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" placeholder={q.unit ? `Your answer (${q.unit})` : 'Your answer'} onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); onSubmit(); } }} aria-label="Your answer" />
+          {unitPre && <span className="mq-unit"><MathText text={q.unit!} /></span>}
+          <input ref={inputRef} className="mq-input" inputMode={modeFor(q)} value={value} disabled={disabled} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" placeholder="Your answer" onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); onSubmit(); } }} aria-label={q.unit ? `Your answer in ${q.unit}` : 'Your answer'} />
           {braces && <span className="mq-par">{'}'}</span>}
+          {unitSuf && <span className="mq-unit"><MathText text={q.unit!} /></span>}
         </div>
         {needsTypeset(value) && <div className="mq-typeset" aria-hidden><MathText text={typeset(value)} /></div>}
       </div>

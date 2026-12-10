@@ -160,6 +160,7 @@ body { background: #f2eee3; }
 .mq-cx, .mq-tup, .mq-iv, .mq-setin { display: flex; align-items: center; gap: 8px; font-family: var(--serif); font-size: 26px; }
 .mq-cx i { font-size: 26px; }
 .mq-par { font-size: 44px; line-height: 1; font-weight: 300; }
+.mq-unit { font-size: 20px; font-weight: 600; white-space: nowrap; }
 .mq-sep { font-size: 28px; }
 .mq-br { font-size: 44px; font-weight: 300; line-height: 1; width: 40px; height: 52px; border: 1px dashed var(--muted); background: none; }
 .mq-setin .mq-input { flex: 1; }

@@ -7,8 +7,8 @@ const rm = (r: Rng, n: number, m: number, a: number, b: number) => Array.from({ 
 
 export const det3 = (m: number[][]) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
 
-const detS = sk('det', 'Determinants', 'Linear algebra', 10.6, 12, ['simult'], 'Determinant of a 2 by 2 or 3 by 3 matrix',
-  ['For a 2 by 2 matrix @det(a,b;c,d): the determinant is ad − bc.', 'For 3 by 3, expand along the first row: a(ei − fh) − b(di − fg) + c(dh − eg).', 'Keep the signs alternating: plus, minus, plus.'], 'A zero row or column makes the determinant 0.',
+const detS = sk('det', 'Determinants', 'Linear algebra', 10.6, 12, ['simult'], '2×2 determinants, step by step',
+  ['A matrix is a table of numbers in a grid, like [[a, b], [c, d]], where the brackets are its rows. The determinant is one number worked out from it.', 'For a 2×2 matrix [[a, b], [c, d]], the rule is: multiply the diagonal pairs and subtract. a × d minus b × c.', 'Example: find the determinant of [[2, 5], [1, 3]]. Here a = 2, b = 5, c = 1, d = 3.', 'First diagonal: 2 × 3 = 6. Second diagonal: 5 × 1 = 5.', 'Subtract: 6 - 5 = 1. The determinant is 1.', 'One line: ad - bc.', 'The determinant says whether the matrix can be undone (inverted): 0 means it cannot.'], 'Type just the number.',
   (t, r) => {
     if (t < 0.45) {
       const m = rm(r, 2, 2, -6, 9); const [[a, b], [c, d]] = m; const v = a * d - b * c;
@@ -18,8 +18,8 @@ const detS = sk('det', 'Determinants', 'Linear algebra', 10.6, 12, ['simult'], '
     return numQ(`Evaluate ${det(m.map(x => x.map(iS)))}.`, v, [`Expand along the first row: a(ei − fh) − b(di − fg) + c(dh − eg).`, `= ${iS(a)}(${iS(e * i - f * h)}) − (${iS(b)})(${iS(d * i - f * g)}) + ${iS(c)}(${iS(d * h - e * g)}).`, `= ${iS(a * (e * i - f * h))} + ${iS(-b * (d * i - f * g))} + ${iS(c * (d * h - e * g))} = ${iS(v)}.`], { meta: { t: 'det', m } });
   });
 
-const matmul = sk('matmul', 'Matrix multiplication', 'Linear algebra', 10, 11.8, ['simult'], 'Multiplying matrices',
-  ['Entry (i, j) of AB is row i of A times column j of B: multiply matching entries and add.', 'The number of columns of A must equal the number of rows of B.', 'AB is not the same as BA in general.'], 'Check the size first: (2 by 3)(3 by 2) gives 2 by 2.',
+const matmul = sk('matmul', 'Matrix multiplication', 'Linear algebra', 10, 11.8, ['simult'], 'Matrix multiplication',
+  ['A matrix is a grid of numbers in rows and columns. Multiplying two matrices combines them into a new grid, one entry at a time.', 'Each entry of the answer is a dot product: take a row of the first matrix and a column of the second, multiply matching entries, and add the results.', 'Example: [[1, 2], [3, 4]] × [[5, 6], [7, 8]]. The top-left answer entry uses row 1 of the first (1, 2) and column 1 of the second (5, 7).', 'Multiply matching pairs and add: 1 × 5 + 2 × 7 = 5 + 14 = 19.', 'Repeat for each row-column pair: top-right is 1 × 6 + 2 × 8 = 22, bottom-left is 3 × 5 + 4 × 7 = 43, bottom-right is 3 × 6 + 4 × 8 = 50.', 'The answer is the matrix [[19, 22], [43, 50]].', 'The rule only works when the first matrix has as many columns as the second has rows. Order matters too: A × B and B × A are usually different.'], 'Give the entry asked for, like the top-left value.',
   (t, r) => {
     const big = t > 0.5; const A = rm(r, 2, big ? 3 : 2, -3, 5), B = rm(r, big ? 3 : 2, 2, -3, 5);
     const C = A.map(row => B[0].map((_, j) => row.reduce((s, v, k) => s + v * B[k][j], 0)));
@@ -27,8 +27,8 @@ const matmul = sk('matmul', 'Matrix multiplication', 'Linear algebra', 10, 11.8,
     return { prompt: `Let A = ${intMat(A)} and B = ${intMat(B)}. Find AB.`, kind: 'matrix', dims: [2, 2], ans: C, disp: intMat(C), note: 'Enter each entry of the product.', steps: [`Entry (1, 1): ${e(0, 0)}.`, `Entry (1, 2): ${e(0, 1)}.`, `Entry (2, 1): ${e(1, 0)}.`, `Entry (2, 2): ${e(1, 1)}.`], meta: { t: 'matmul', A, B } };
   });
 
-const matinv = sk('matinv', 'Inverse of a 2 by 2 matrix', 'Linear algebra', 10.8, 12.3, ['det'], 'Inverse of a 2 by 2 matrix',
-  ['Find the determinant D = ad − bc. If D = 0 there is no inverse.', 'Swap a and d, change the signs of b and c: @mat(d,−b;−c,a).', 'Divide every entry by D.'], 'Multiply your answer by the original matrix to check you get the identity.',
+const matinv = sk('matinv', 'Inverse of a 2 by 2 matrix', 'Linear algebra', 10.8, 12.3, ['det'], '2×2 inverse matrices',
+  ['The inverse of a matrix A, written A^-1, is the matrix that undoes it: A × A^-1 gives the identity matrix [[1, 0], [0, 1]], the matrix version of the number 1.', 'For [[a, b], [c, d]]: work out the determinant ad - bc first. The inverse is (1 ÷ determinant) × [[d, -b], [-c, a]].', 'So: swap the two diagonal entries, flip the signs of the other two, then divide every entry by the determinant.', 'Example: invert [[2, 1], [1, 1]]. The determinant is 2 × 1 - 1 × 1 = 1.', 'Swap and flip: [[1, -1], [-1, 2]]. Dividing by 1 changes nothing, so A^-1 = [[1, -1], [-1, 2]].', 'Check: [[2, 1], [1, 1]] × [[1, -1], [-1, 2]] = [[1, 0], [0, 1]].', 'If the determinant is 0, no inverse exists.'], 'Give the entry asked for, like the top-left value of the inverse.',
   (t, r) => {
     let a = 0, b = 0, c = 0, d = 0, D = 0;
     for (let k = 0; k < 100; k++) { a = r.i(-4, 6); b = r.i(-4, 6); c = r.i(-4, 6); d = r.i(-4, 6); D = a * d - b * c; if (D !== 0 && Math.abs(D) <= (t < 0.5 ? 2 : 6)) break; }
@@ -36,8 +36,8 @@ const matinv = sk('matinv', 'Inverse of a 2 by 2 matrix', 'Linear algebra', 10.8
     return { prompt: `Find the inverse of A = ${intMat([[a, b], [c, d]])}.`, kind: 'matrix', dims: [2, 2], ans: inv.map(row => row.map(frVal)), disp: frMat(inv), note: 'Enter each entry as an integer or a fraction.', steps: [`D = (${iS(a)})(${iS(d)}) − (${iS(b)})(${iS(c)}) = ${iS(D)}.`, `Swap and negate: ${intMat([[d, -b], [-c, a]])}.`, `Divide by ${iS(D)}: ${frMat(inv)}.`], meta: { t: 'matinv', m: [[a, b], [c, d]] } };
   });
 
-const eigen = sk('eigen', 'Eigenvalues', 'Linear algebra', 11.2, 13.2, ['det', 'quad'], 'Finding eigenvalues',
-  ['Solve det(A − λI) = 0.', 'For 2 by 2 this is λ² − (trace)λ + det = 0.', 'For a triangular matrix the eigenvalues are the diagonal entries.'], 'The eigenvalues add up to the trace and multiply to the determinant.',
+const eigen = sk('eigen', 'Eigenvalues', 'Linear algebra', 11.2, 13.2, ['det', 'quad'], 'Eigenvalues and eigenvectors',
+  ['Most vectors change direction when a matrix multiplies them. The special ones that only get stretched (or flipped) are eigenvectors, and the stretch factor is the eigenvalue.', 'For a 2×2 matrix [[a, b], [c, d]], the eigenvalues are found from the characteristic equation: λ^2 - (a + d)λ + (ad - bc) = 0. (a + d is the trace, ad - bc is the determinant.)', 'Example: find the eigenvalues of [[2, 1], [1, 2]]. The trace is 4 and the determinant is 3, so solve λ^2 - 4λ + 3 = 0.', 'Factor: (λ - 1)(λ - 3) = 0, so the eigenvalues are λ = 1 and λ = 3.', 'Each eigenvector satisfies A v = λ v: for λ = 1, the vector (1, -1) works, because [[2, 1], [1, 2]] × (1, -1) = (1, -1).'], 'Give the eigenvalue asked for (they usually come out whole).',
   (t, r) => {
     if (t < 0.65) {
       let a = 0, b = 0, c = 0, d = 0, l1 = 0, l2 = 0;
@@ -50,8 +50,8 @@ const eigen = sk('eigen', 'Eigenvalues', 'Linear algebra', 11.2, 13.2, ['det', '
     return { prompt: `Find the distinct eigenvalues of A = ${intMat(m)}.`, kind: 'set', ans: dist, disp: dist.map(iS).join(', '), note: 'List each distinct eigenvalue once, separated by commas.', steps: ['A is upper triangular, so det(A − λI) is the product of the diagonal entries of A − λI.', `That is (${iS(dg[0])} − λ)(${iS(dg[1])} − λ)(${iS(dg[2])} − λ) = 0.`, `The distinct eigenvalues are ${dist.map(iS).join(', ')}.`], meta: { t: 'eigen3', m } };
   });
 
-const vec = sk('vec', 'Dot and cross products', 'Linear algebra', 10, 11.8, ['pyth'], 'Vectors in three dimensions',
-  ['Dot product: u·v = u₁v₁ + u₂v₂ + u₃v₃. It is a number.', 'Perpendicular vectors have dot product 0.', 'Cross product: u × v = (u₂v₃ − u₃v₂, u₃v₁ − u₁v₃, u₁v₂ − u₂v₁).'], 'The cross product is perpendicular to both vectors.',
+const vec = sk('vec', 'Dot and cross products', 'Linear algebra', 10, 11.8, ['pyth'], 'Vector arithmetic',
+  ['A vector is a list of numbers, like (3, -2), describing a step: 3 across and -2 up.', 'Adding vectors adds matching entries: (3, -2) + (1, 5) = (4, 3). Subtracting works the same way.', 'Multiplying by a plain number (a scalar) scales every entry: 2 × (3, -2) = (6, -4).', 'The dot product of two vectors multiplies matching entries and adds: (3, -2) · (1, 5) = 3 × 1 + (-2) × 5 = 3 - 10 = -7.', 'The length of a vector comes from Pythagoras: |(3, -4)| = sqrt(3^2 + 4^2) = sqrt(25) = 5.'], 'Give the number or entry asked for; type square roots like sqrt(2) if needed.',
   (t, r) => {
     const u = [r.i(-4, 5), r.i(-4, 5), r.i(-4, 5)], v = [r.i(-4, 5), r.i(-4, 5), r.i(-4, 5)];
     const col = (x: number[]) => `@mat(${x.map(iS).join(';')})`;
@@ -65,8 +65,8 @@ const vec = sk('vec', 'Dot and cross products', 'Linear algebra', 10, 11.8, ['py
     return { prompt: `Find u × v where u = ${col(u)} and v = ${col(v)}.`, kind: 'tuple', col: true, ans: x, disp: col(x), steps: [`First: (${iS(u[1])})(${iS(v[2])}) − (${iS(u[2])})(${iS(v[1])}) = ${iS(x[0])}.`, `Second: (${iS(u[2])})(${iS(v[0])}) − (${iS(u[0])})(${iS(v[2])}) = ${iS(x[1])}.`, `Third: (${iS(u[0])})(${iS(v[1])}) − (${iS(u[1])})(${iS(v[0])}) = ${iS(x[2])}.`], meta: { t: 'cross', u, v } };
   });
 
-const proj = sk('proj', 'Projection onto a vector', 'Linear algebra', 11.2, 12.6, ['vec'], 'Orthogonal projection',
-  ['The projection of u onto v is ((u·v) / (v·v)) v.', 'Compute the two dot products first.', 'Multiply v by that fraction. Enter each component as a fraction if needed.'], 'The leftover u − proj is perpendicular to v.',
+const proj = sk('proj', 'Projection onto a vector', 'Linear algebra', 11.2, 12.6, ['vec'], 'Projecting one vector onto another',
+  ['The projection of vector a onto vector b is the shadow a casts along b\'s direction: the part of a that points the same way as b.', 'The scalar projection (a signed length) is a · b ÷ |b|: the dot product divided by the length of b.', 'Example: project a = (3, 4) onto b = (1, 0). The dot product is 3 × 1 + 4 × 0 = 3, and |b| = 1, so the scalar projection is 3. Along the x-axis, (3, 4) casts a shadow 3 long.', 'The vector projection is that scalar times the direction of b: (a · b ÷ b · b) × b.', 'For a = (3, 4) and b = (2, 1): a · b = 10 and b · b = 5, so the vector projection is 2 × (2, 1) = (4, 2).'], 'Give the entry or number asked for.',
   (t, r) => {
     const u = [r.i(-4, 6), r.i(-4, 6)], v = [pickNZ(r, -3, 4), pickNZ(r, -3, 4)];
     const uv = u[0] * v[0] + u[1] * v[1], vv = v[0] * v[0] + v[1] * v[1]; const f = fr(uv, vv);
@@ -75,8 +75,8 @@ const proj = sk('proj', 'Projection onto a vector', 'Linear algebra', 11.2, 12.6
     return { prompt: `Find the projection of u = ${col(u)} onto v = ${col(v)}.`, kind: 'tuple', col: true, ans: p.map(frVal), disp: `@mat(${p.map(frS).join(';')})`, note: 'Enter each component as an integer or a fraction.', steps: [`u·v = ${iS(uv)} and v·v = ${iS(vv)}.`, `Scale factor ${frS(f)}.`, `${frS(f)} × ${col(v)} = @mat(${p.map(frS).join(';')}).`], meta: { t: 'proj', u, v } };
   });
 
-const rank = sk('rank', 'Rank of a matrix', 'Linear algebra', 11, 12.8, ['det'], 'Rank by row reduction',
-  ['Row reduce the matrix to echelon form.', 'The rank is the number of non-zero rows left.', 'Rank is also the size of the largest square block with non-zero determinant.'], 'Rank can never exceed the smaller of rows and columns.',
+const rank = sk('rank', 'Rank of a matrix', 'Linear algebra', 11, 12.8, ['det'], 'Rank of a matrix',
+  ['The rank of a matrix is how many of its rows (or columns) carry genuinely new information, counting duplicates and combinations as nothing new.', 'Find it by row reduction: add or subtract multiples of rows to make as many zero rows as you can. The rows left standing are the rank.', 'Example: find the rank of [[1, 2], [2, 4]]. The second row is exactly 2 × the first, so subtracting twice row 1 from row 2 leaves a zero row.', 'One row remains, so the rank is 1.', 'A 2×2 matrix with no row a multiple of the other has rank 2 (full rank), which also means its determinant is not 0.', 'Example: [[1, 2], [3, 4]] has determinant -2, so rank 2.'], 'Type just the number.',
   (t, r) => {
     const rows = t < 0.5 ? 3 : 3, cols = t < 0.5 ? 3 : 4; let m: number[][] = [];
     const want = r.i(1, 3);
@@ -97,8 +97,8 @@ export function matRank(m: number[][]): number {
   return rank;
 }
 
-const snf = sk('snf', 'Smith normal form', 'Linear algebra', 13.4, 15.2, ['det', 'hcflcm'], 'Smith normal form of an integer matrix',
-  ['The diagonal entries d₁ | d₂ | ... divide each other, and d₁ is the gcd of all entries.', 'd₁d₂ is the gcd of all 2 by 2 minors, and so on.', 'The product of all diagonal entries is the absolute value of the determinant.'], 'Use determinantal divisors: Δk = gcd of the k by k minors, and dk = Δk / Δk−1.',
+const snf = sk('snf', 'Smith normal form', 'Linear algebra', 13.4, 15.2, ['det', 'hcflcm'], 'Smith normal form',
+  ['The Smith normal form rewrites an integer matrix as a diagonal one (numbers only on the top-left to bottom-right diagonal) using whole-number row and column moves.', 'The moves allowed: swap two rows or columns, multiply a row or column by -1, and add a multiple of one row or column to another.', 'The diagonal entries d1, d2, ... must each divide the next, and they are forced: d1 is the greatest common divisor of all the entries.', 'Example: the Smith normal form of [[2, 4], [6, 8]]. All entries are even, and the gcd is 2, so d1 = 2.', 'The product d1 × d2 equals the determinant up to sign: here |2 × 8 - 4 × 6| = 8, so d2 = 8 ÷ 2 = 4.', 'The Smith normal form is [[2, 0], [0, 4]].'], 'Give the diagonal entry asked for.',
   (t, r) => {
     let m: number[][] = []; let d: number[] = [];
     for (let n = 0; n < 200; n++) { m = rm(r, 2, 2, -6, 8); d = snf2(m); if (d[1] !== 0 && d[0] > 0) break; }
@@ -106,8 +106,8 @@ const snf = sk('snf', 'Smith normal form', 'Linear algebra', 13.4, 15.2, ['det',
   });
 export function snf2(m: number[][]): number[] { const g = gcdN(gcdN(m[0][0], m[0][1]), gcdN(m[1][0], m[1][1])); const D = Math.abs(m[0][0] * m[1][1] - m[0][1] * m[1][0]); return g === 0 ? [0, 0] : [g, D / g]; }
 
-const critpt = sk('critpt', 'Critical points of two variables', 'Linear algebra', 11.5, 13.2, ['diff', 'simult'], 'Stationary points',
-  ['Set both partial derivatives to 0.', 'That gives two linear equations in x and y for a quadratic f.', 'Solve them together. Enter fractions if needed.'], 'For f = ax² + bxy + cy² + dx + ey, f_x = 2ax + by + d and f_y = bx + 2cy + e.',
+const critpt = sk('critpt', 'Critical points of two variables', 'Linear algebra', 11.5, 13.2, ['diff', 'simult'], 'Critical points',
+  ['A critical point of a function f(x, y) is a point where the surface is flat: both partial derivatives (the slopes in the x and y directions) are 0 at once.', 'The plan: work out f_x (differentiate with respect to x, treating y as a constant) and f_y (the other way round), set both to 0, and solve the pair of equations.', 'Example: find the critical point of f = x^2 + y^2 - 4x + 2y. Here f_x = 2x - 4 and f_y = 2y + 2.', 'Set each to 0: 2x - 4 = 0 gives x = 2, and 2y + 2 = 0 gives y = -1.', 'The critical point is (2, -1). The value of f there is 4 + 1 - 8 - 2 = -5.'], 'Give the coordinate or value asked for, as a number or fraction.',
   (t, r) => {
     let a = 1, b = 1, c = 1, d = 1, e = 1, D = 0;
     for (let n = 0; n < 300; n++) { a = pickNZ(r, -3, 4); c = pickNZ(r, -3, 4); b = r.i(-3, 3); d = r.i(-6, 6); e = r.i(-6, 6); D = 4 * a * c - b * b; if (D !== 0) break; }
@@ -118,8 +118,8 @@ const critpt = sk('critpt', 'Critical points of two variables', 'Linear algebra'
     return { prompt: `Find the stationary point of f(x, y) = ${f}.`, kind: 'tuple', ans: [frVal(x), frVal(y)], disp: `(${frS(x)}, ${frS(y)})`, note: 'Enter x then y, as integers or fractions.', steps: [`f_x = ${iS(2 * a)}x ${b < 0 ? MINUS : '+'} ${Math.abs(b)}y ${d < 0 ? MINUS : '+'} ${Math.abs(d)} = 0.`, `f_y = ${iS(b)}x ${c < 0 ? MINUS : '+'} ${Math.abs(2 * c)}y ${e < 0 ? MINUS : '+'} ${Math.abs(e)} = 0.`, `Solving: x = ${frS(x)}, y = ${frS(y)}.`], meta: { t: 'critpt', a, b, c, d, e } };
   });
 
-const classify = sk('classify', 'Classify a stationary point', 'Linear algebra', 11.8, 13.4, ['critpt'], 'Second derivative test',
-  ['Find f_xx, f_yy and f_xy at the point.', 'Compute D = f_xx f_yy − (f_xy)².', 'D > 0 and f_xx > 0: minimum. D > 0 and f_xx < 0: maximum. D < 0: saddle point.'], 'If D = 0 the test says nothing.',
+const classify = sk('classify', 'Classify a stationary point', 'Linear algebra', 11.8, 13.4, ['critpt'], 'Classify a critical point',
+  ['A critical point (where both partial derivatives are 0) can be a minimum (bowl bottom), a maximum (hill top) or a saddle (up one way, down the other).', 'The second-derivative test sorts them. Work out f_xx, f_yy and f_xy at the point, then compute D = f_xx × f_yy - (f_xy)^2.', 'D > 0 with f_xx > 0 means a minimum; D > 0 with f_xx < 0 means a maximum; D < 0 means a saddle.', 'Example: f = x^2 + y^2 - 4x + 2y has the critical point (2, -1). Here f_xx = 2, f_yy = 2 and f_xy = 0.', 'D = 2 × 2 - 0 = 4, which is positive, and f_xx = 2 is positive, so (2, -1) is a minimum.', 'A good intuition: x^2 + y^2 is a bowl, and shifting it sideways does not change that.'], 'Type minimum, maximum or saddle.',
   (t, r) => {
     let a = 1, b = 0, c = 1, D = 1;
     for (let n = 0; n < 300; n++) { a = pickNZ(r, -3, 3); c = pickNZ(r, -3, 3); b = r.i(-4, 4); D = 4 * a * c - b * b; if (D !== 0) break; }
@@ -129,8 +129,8 @@ const classify = sk('classify', 'Classify a stationary point', 'Linear algebra',
     return { prompt: `The function f(x, y) = ${f} has a stationary point at the origin. What is it?`, kind: 'mc', choices: ['Minimum', 'Maximum', 'Saddle point'], ans, disp: ['Minimum', 'Maximum', 'Saddle point'][ans], steps: [`f_xx = ${iS(2 * a)}, f_yy = ${iS(2 * c)}, f_xy = ${iS(b)}.`, `D = (${iS(2 * a)})(${iS(2 * c)}) − (${iS(b)})² = ${iS(D)}.`, D < 0 ? 'D < 0, so it is a saddle point.' : a > 0 ? 'D > 0 and f_xx > 0, so it is a minimum.' : 'D > 0 and f_xx < 0, so it is a maximum.'], meta: { t: 'classify', a, b, c } };
   });
 
-const dirder = sk('dirder', 'Gradient and directional derivative', 'Linear algebra', 11, 12.6, ['diff'], 'Directional derivatives',
-  ['The gradient is ∇f = (f_x, f_y).', 'The unit direction is the vector divided by its length.', 'Directional derivative = ∇f · (unit vector).'], 'With the vector (3, 4) the length is 5.',
+const dirder = sk('dirder', 'Gradient and directional derivative', 'Linear algebra', 11, 12.6, ['diff'], 'Directional derivative',
+  ['The directional derivative is the slope of a surface f(x, y) when you walk in a chosen direction, not just along an axis.', 'The formula: gradient of f dotted with the unit direction vector u. The gradient is the vector (f_x, f_y), and a unit vector has length 1.', 'Example: f = x^2 + y^2 at the point (1, 2), in the direction of (3, 4). The gradient is (2x, 2y), which at (1, 2) is (2, 4).', 'Make the direction unit: |(3, 4)| = 5, so u = (3/5, 4/5).', 'Dot them: 2 × 3/5 + 4 × 4/5 = 6/5 + 16/5 = 22/5 = 4.4.'], 'Type the number; a fraction like 22/5 is fine.',
   (t, r) => {
     const trip = r.pick([[3, 4, 5], [4, 3, 5], [5, 12, 13], [-3, 4, 5], [3, -4, 5], [6, 8, 10]]);
     const a = r.i(-3, 3), b = r.i(-3, 3), px = r.i(-2, 3), py = r.i(-2, 3), c = pickNZ(r, -3, 3), d = pickNZ(r, -3, 3);

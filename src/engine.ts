@@ -242,9 +242,11 @@ export const tidy = (x: string, mul = '\u00d7'): string => x
   .replace(/(^|[^\d.\w])1([a-z])\b/g, '$1$2');
 // Foundation skills write multiplication as x; from pre-university up it becomes a middle dot.
 export const mulFor = (s: Skill): string => ((s.lo + s.hi) / 2 < 7 ? '\u00d7' : '\u00b7');
+// The dot convention follows the difficulty of the question actually served, not the skill.
+export const mulForLevel = (level: number): string => (level < 7 ? '\u00d7' : '\u00b7');
 export const withMul = (x: string, mul: string): string => (mul === '\u00d7' ? x : x.replace(/ \u00d7 /g, ' ' + mul + ' ').replace(/(?<=\d)x(?=\d)/g, mul));
 export const tidyQ = (q: Q, mul = '\u00d7'): Q => ({ ...q, calc: /decimal place|nearest|significant/i.test(q.prompt), prompt: withMul(tidy(q.prompt, mul), mul), steps: q.steps.map(x => withMul(tidy(x, mul), mul)), disp: q.kind === 'expr' ? withMul(q.disp, mul) : withMul(tidy(q.disp, mul), mul), note: q.note ? withMul(q.note, mul) : q.note, choices: q.choices?.map(x => withMul(tidy(x, mul), mul)) });
 export function makeQuestion(p: Pick, seed: number): Q {
-  return tidyQ(p.skill.gen(p.t, makeRng(seed)), mulFor(p.skill));
+  return tidyQ(p.skill.gen(p.t, makeRng(seed)), mulForLevel(p.level));
 }
 export { makeRng };

@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocalState } from './instinct-shim';
+import { useLocalState } from '@instinct/files';
 import { MathText } from './mathtext';
 import { AnswerArea } from './inputs';
 import { VisualView } from './visuals';
 import { Q, Skill } from './types';
-import { Model, Pick, SKILLS, TARGET, Verdict, checkAnswer, chooseNext, makeQuestion, makeRng, mulFor, newModel, pCorrect, practicePick, record, withMul } from './engine';
+import { Model, Pick, SKILLS, TARGET, Verdict, checkAnswer, chooseNext, makeQuestion, makeRng, mulForLevel, newModel, pCorrect, practicePick, record, withMul } from './engine';
 
 const KIND: Record<string, string> = { new: 'New', easier: 'Easier', foundation: 'Basics', review: 'Review', practice: 'Practice', frontier: '' };
 const INITIAL: Model = newModel();
@@ -13,6 +13,8 @@ const rnd = () => Math.floor(Math.random() * 2 ** 31);
 interface Live { pick: Pick; q: Q; seed: number; phase: 'ask' | 'done'; verdict?: Verdict; correct?: boolean; skipped?: boolean; mc: number | null; input: string; usedGuide: boolean; delta?: number; msg?: string; shake: number; praise: string; pPred: number }
 
 const fq = (pick: Pick, q: Q) => `${pick.skill.id}|${q.prompt}`;
+// Answer feedback shows the unit too: currency symbols prefix, other units suffix.
+const withUnit = (disp: string, unit?: string): string => (unit ? (/^[£$€₱¥₹₩]$/.test(unit) ? unit + disp : disp + ' ' + unit) : disp);
 
 function fresh(model: Model, force?: Skill): Live {
   const seen = new Set(model.rq ?? []);
@@ -298,7 +300,7 @@ export function App() {
                 
                 <div>
                   <b>{live.skipped ? 'Skipped' : live.praise}</b>
-                  {!solved && <div className="mq-ans">Answer: <MathText text={q.disp} className="mq-ansv" /></div>}
+                  {!solved && <div className="mq-ans">Answer: <MathText text={withUnit(q.disp, q.unit)} className="mq-ansv" /></div>}
                   {live.delta !== undefined && <small className="mq-delta">{`Level ${live.delta >= 0 ? '+' : '−'}${Math.abs((live.delta * 10) / (MAXG - 1)).toFixed(2)}`}</small>}
                 </div>
               </div>
@@ -315,8 +317,8 @@ export function App() {
             <span className="mq-guide-ic">?</span><span><b>Guide</b><small>{pick.skill.guide.title}</small></span><span className="mq-chev" aria-hidden>+</span>
           </button>
           <div className="mq-guide-body"><div>
-            <ol>{pick.skill.guide.steps.map((s, i) => <li key={i}><MathText text={withMul(s, mulFor(pick.skill))} /></li>)}</ol>
-            {pick.skill.guide.tip && <p className="mq-tip"><b>Tip:</b> <MathText text={withMul(pick.skill.guide.tip, mulFor(pick.skill))} /></p>}
+            <ol>{pick.skill.guide.steps.map((s, i) => <li key={i}><MathText text={withMul(s, mulForLevel(pick.level))} /></li>)}</ol>
+            {pick.skill.guide.tip && <p className="mq-tip"><b>Tip:</b> <MathText text={withMul(pick.skill.guide.tip, mulForLevel(pick.level))} /></p>}
             {live.usedGuide && !done && <p className="mq-muted">Guide used before answering: counts for less.</p>}
           </div></div>
         </div>

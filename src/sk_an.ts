@@ -8,8 +8,8 @@ const coef = (n: number) => Math.abs(n) === 1 ? '' : String(Math.abs(n));
 const EXACT = { useE: true, pad: 'calc' as const, mustMatch: /[e]|ln|pi|sqrt/, mustMsg: 'Give the exact value, not a decimal.' };
 
 // ---------- limits ----------
-const limits = sk('limits', 'Limits', 'Analysis', 10.2, 12.4, ['diff'], 'Evaluating limits',
-  ['If direct substitution gives 0/0, factor or use a standard limit.', 'Standard limits: sin(x)/x → 1, (1 − cos x)/x² → 1/2, (eˣ − 1)/x → 1 as x → 0.', 'As x → ∞, divide top and bottom by the highest power. (1 + k/x)ˣ → eᵏ.'], 'L’Hôpital: if 0/0 or ∞/∞, differentiate top and bottom separately.',
+const limits = sk('limits', 'Limits', 'Analysis', 10.2, 12.4, ['diff'], 'Limits, step by step',
+  ['A limit asks what value a function approaches as x gets close to some number, even if the function is not defined right there.', 'First move: just try substituting. If the function behaves, that is the answer. Example: the limit of x^2 + 3 as x approaches 2 is 4 + 3 = 7.', 'If substituting gives 0/0 (both top and bottom of a fraction go to 0), there is a hidden factor to cancel.', 'Example: the limit of (x^2 - 1)/(x - 1) as x approaches 1. Substituting gives 0/0, so factor the top: (x - 1)(x + 1)/(x - 1).', 'Cancel the common factor: the limit is the limit of x + 1, which is 2.', 'Later, limits as x grows without bound: divide top and bottom by the highest power of x, and remember 1/x, 1/x^2 and so on all shrink to 0.'], 'Type the number, or a fraction like 3/2.',
   (t, r) => {
     const v = r.f();
     if (t < 0.3 || v < 0.2) { const a = pickNZ(r, -4, 4); return numQ(`Evaluate @lim(x→${iS(a)}) @(x^2 ${MINUS} ${a * a}|x ${a < 0 ? '+' : MINUS} ${Math.abs(a)}).`, 2 * a, [`Factor: x² − ${a * a} = (x − ${iS(a)})(x + ${iS(a)}).`.replace('− -', '+ '), `Cancel (x ${a < 0 ? '+' : MINUS} ${Math.abs(a)}): the limit of x + ${iS(a)} is ${iS(2 * a)}.`], { meta: { t: 'diffsq', a } }); }
@@ -22,8 +22,8 @@ const limits = sk('limits', 'Limits', 'Analysis', 10.2, 12.4, ['diff'], 'Evaluat
   });
 
 // ---------- series ----------
-const series = sk('series', 'Sums of infinite series', 'Analysis', 10.4, 12.2, ['seq'], 'Summing series',
-  ['Geometric series: a + ar + ar² + ... = a/(1 − r) when |r| < 1.', 'Telescoping: write 1/(n(n+k)) = (1/k)(1/n − 1/(n+k)) and cancel.', 'Σ n rⁿ = r/(1 − r)² for |r| < 1.'], 'Check |r| < 1 before using the geometric formula.',
+const series = sk('series', 'Sums of infinite series', 'Analysis', 10.4, 12.2, ['seq'], 'Geometric and arithmetic series',
+  ['A series is a sum of a list of numbers. An arithmetic series adds a fixed step each time; a geometric series multiplies by a fixed ratio r each time.', 'Geometric: a + ar + ar^2 + ... The first n terms add to a(1 - r^n)/(1 - r).', 'Example: 3 + 6 + 12 + 24 + 48. Here a = 3 and r = 2, with n = 5 terms. The sum is 3(1 - 32)/(1 - 2) = 3 × 31 = 93.', 'If the terms shrink (|r| < 1), the endless sum settles to a/(1 - r). Example: 1 + 1/2 + 1/4 + ... has a = 1, r = 1/2, so it sums to 1/(1 - 1/2) = 2.', 'If |r| ≥ 1 the terms do not shrink, so the endless sum has no value.', 'Arithmetic: 1 + 2 + 3 + ... + n = n(n + 1)/2. So 1 to 100 is 100 × 101/2 = 5050.'], 'Type the number, or a fraction like 3/4.',
   (t, r) => {
     const v = r.f();
     if (v < 0.4) { const p = r.i(1, 4), q = p + r.i(1, 5); const a = r.i(1, 7); const neg = r.f() < 0.4; const rr = fr(neg ? -p : p, q); const s = fmulF(fr(a), fdivF(fr(1), fr(q - (neg ? -p : p), q)));
@@ -34,8 +34,8 @@ const series = sk('series', 'Sums of infinite series', 'Analysis', 10.4, 12.2, [
     return fracQ(`Find @sum(n=1|∞) @(n|${q}^n).`, s, [`Σ n rⁿ = r/(1 − r)² with r = 1/${q}.`, `(1/${q}) ÷ (1 − 1/${q})² = ${frS(s)}.`], { meta: { t: 'nrn', q } });
   });
 
-const convint = sk('convint', 'Interval of convergence', 'Analysis', 11, 13, ['series'], 'Power series: radius and endpoints',
-  ['Ratio test: find R from |aₙ₊₁/aₙ| → 1/R. The series converges for |x − a| < R.', 'Then test each endpoint separately.', 'Σ1/n diverges, Σ1/n² converges, and an alternating Σ(−1)ⁿ/n converges.'], 'Round: endpoint excluded. Square: included.',
+const convint = sk('convint', 'Interval of convergence', 'Analysis', 11, 13, ['series'], 'Converge or diverge?',
+  ['A series converges when its running total settles to a finite number; it diverges when the total grows without bound or never settles.', 'The first check: if the terms themselves do not shrink to 0, the series diverges. The terms going to 0 is necessary but not enough on its own.', 'Geometric series with ratio r: converges exactly when |r| < 1.', 'The p-series 1 + 1/2^p + 1/3^p + ... converges when p > 1 and diverges when p ≤ 1. So 1/n diverges but 1/n^2 converges.', 'Example: does 1 + 1/4 + 1/9 + 1/16 + ... converge? The terms are 1/n^2, a p-series with p = 2 > 1, so yes.', 'Later, the ratio test: if the ratio of each term to the one before settles below 1 in size, the series converges.'], 'Type converges or diverges.',
   (t, r) => {
     const a = r.i(-2, 3), b = r.i(1, 4), p = r.pick([0, 1, 1, 2]), alt = p === 1 && r.f() < 0.5;
     const lo = a - b, hi = a + b;
@@ -49,8 +49,8 @@ const convint = sk('convint', 'Interval of convergence', 'Analysis', 11, 13, ['s
   });
 
 // ---------- Taylor ----------
-const taylor = sk('taylor', 'Taylor series coefficients', 'Analysis', 11, 13, ['diff', 'series'], 'Reading off a Taylor coefficient',
-  ['Start from a known series: eˣ = Σ xⁿ/n!, 1/(1 − x) = Σ xⁿ, ln(1 + x) = Σ (−1)ⁿ⁺¹ xⁿ/n, sin x and cos x.', 'Replace x by ax in the series.', 'Read off the coefficient of xᵏ.'], 'The coefficient of xᵏ in f is f⁽ᵏ⁾(0)/k!.',
+const taylor = sk('taylor', 'Taylor series coefficients', 'Analysis', 11, 13, ['diff', 'series'], 'Taylor series',
+  ['A Taylor series rebuilds a function as an endless polynomial from its derivatives at one point. Near that point, a few terms already give a good approximation.', 'The first terms of e^x about 0: 1 + x + x^2/2 + x^3/6 + ... (each term divides by n factorial).', 'The coefficient of x^n in a series is the number multiplying x^n.', 'Example: the coefficient of x^2 in the Taylor series of e^x about 0 is 1/2.', 'About 0 these are called Maclaurin series. cos x is 1 - x^2/2 + x^4/24 - ... and sin x is x - x^3/6 + ...', 'Example: the coefficient of x^3 in the series of sin x is -1/6.'], 'Type the coefficient as a fraction like 1/6 or -1/6.',
   (t, r) => {
     const v = r.f(); const a = pickNZ(r, -3, 3);
     const fact = (n: number): number => n <= 1 ? 1 : n * fact(n - 1);
@@ -65,7 +65,7 @@ const taylor = sk('taylor', 'Taylor series coefficients', 'Analysis', 11, 13, ['
 
 // ---------- multivariable ----------
 const partial = sk('partial', 'Partial derivatives', 'Analysis', 10.2, 11.8, ['diff'], 'Partial derivatives',
-  ['To find f_x treat y as a constant and differentiate with respect to x.', 'For the mixed partial f_xy, differentiate with respect to x, then y.', 'Substitute the point at the end.'], 'The order of mixed partials does not matter for these functions.',
+  ['For a function of two letters, f(x, y), a partial derivative is the slope in just one direction: differentiate with respect to x while treating y as a fixed number, or the other way round.', 'The notation f_x means "differentiate with respect to x", and f_y means with respect to y.', 'Example: f = x^2 y + 3y. For f_x, treat y as a constant: x^2 differentiates to 2x, and 3y has no x at all, so f_x = 2xy.', 'For f_y, treat x as the constant: x^2 y differentiates to x^2, and 3y to 3, so f_y = x^2 + 3.', 'Example: at the point (1, 2), f_x = 2 × 1 × 2 = 4.', 'Second partials repeat the process: f_xy means differentiate by x and then by y. The order does not change the result for the functions here.'], 'Type the number, or a fraction like 3/2.',
   (t, r) => {
     const terms = Array.from({ length: 3 }, () => ({ c: pickNZ(r, -4, 5), p: r.i(0, 3), q: r.i(0, 3) }));
     const f = (x: number, y: number) => terms.reduce((s, tm) => s + tm.c * x ** tm.p * y ** tm.q, 0);
@@ -81,8 +81,8 @@ const partial = sk('partial', 'Partial derivatives', 'Analysis', 10.2, 11.8, ['d
     return numQ(`Let f(x, y) = ${show}. Find ${sym} at (${iS(x0)}, ${iS(y0)}).`, d(x0, y0), [`Differentiate each term, treating ${kind === 'x' ? 'y' : kind === 'y' ? 'x' : 'the other variable'} as constant where needed.`, `Substitute x = ${iS(x0)}, y = ${iS(y0)}.`, `The value is ${iS(d(x0, y0))}.`], { meta: { t: 'partial', terms, kind, x0, y0 } });
   });
 
-const dbl = sk('dblint', 'Double integrals', 'Analysis', 11, 12.8, ['integ', 'partial'], 'Double integrals over a rectangle',
-  ['Integrate the inner variable first, treating the other as a constant.', 'Then integrate the result over the outer variable.', 'For a product like xᵖyᵠ over [0, a] × [0, b]: aᵖ⁺¹bᵠ⁺¹ / ((p+1)(q+1)).'], 'For a rectangle, the integral of a sum is the sum of the integrals.',
+const dbl = sk('dblint', 'Double integrals', 'Analysis', 11, 12.8, ['integ', 'partial'], 'Double integrals',
+  ['A double integral adds up a function f(x, y) over a flat region, giving the volume under its surface. Work it as two ordinary integrals, inside out.', 'Over a rectangle, integrate with respect to one letter at a time, treating the other as a constant.', 'Example: the integral of x + y over x from 0 to 1 and y from 0 to 2. Inner integral (x, holding y fixed): integrate x to get x^2/2, and y behaves as a constant so it gives xy. Evaluate from 0 to 1: 1/2 + y.', 'Outer integral: integrate 1/2 + y with respect to y from 0 to 2: y/2 + y^2/2, which at 2 is 1 + 2 = 3 (and 0 at 0). The answer is 3.', 'The dx dy at the end just tells you which letter is integrated first: work from the inside out.'], 'Type the number, or a fraction like 3/2.',
   (t, r) => {
     const n = t < 0.5 ? 1 : 2; const a = r.i(1, 3), b = r.i(1, 3);
     const terms = Array.from({ length: n }, () => ({ c: pickNZ(r, -3, 5), p: r.i(0, 2), q: r.i(0, 2) }));
@@ -92,8 +92,8 @@ const dbl = sk('dblint', 'Double integrals', 'Analysis', 11, 12.8, ['integ', 'pa
   });
 
 // ---------- exact definite integrals ----------
-const dint = sk('dint', 'Exact definite integrals', 'Analysis', 10.2, 12.6, ['integ'], 'Definite integrals with exact answers',
-  ['Find an antiderivative F, then evaluate F(upper) − F(lower).', 'Standard ones: ∫eᵏˣ dx = eᵏˣ/k, ∫dx/x = ln x, ∫sin, ∫cos.', 'By parts: ∫u dv = uv − ∫v du. Substitution: let u be the inner function.'], 'Leave answers exact: use e, π and ln, not decimals.',
+const dint = sk('dint', 'Exact definite integrals', 'Analysis', 10.2, 12.6, ['integ'], 'Definite integrals',
+  ['A definite integral is the signed area between a curve and the x-axis, between two x values. Areas below the axis count negative.', 'The method: integrate to find an antiderivative F, then work out F(top) - F(bottom).', 'Example: the integral of 2x + 1 from 0 to 3. The antiderivative is x^2 + x.', 'At the top: 3^2 + 3 = 12. At the bottom: 0. So the area is 12 - 0 = 12.', 'Example: the integral of x^2 from 0 to 2 is [x^3/3] from 0 to 2, which is 8/3 - 0 = 8/3.', 'The constant +c from indefinite integration cancels in the subtraction, so leave it out here.'], 'Type the number, or a fraction like 8/3.',
   (t, r) => {
     const v = r.f();
     if (v < 0.22) { const a = r.i(-2, 1), b = a + r.i(1, 3), p = pickNZ(r, -3, 4), q = r.i(-4, 4), c = r.i(-5, 5);
@@ -108,8 +108,8 @@ const dint = sk('dint', 'Exact definite integrals', 'Analysis', 10.2, 12.6, ['in
     return { prompt: `Evaluate @int(0|π) x sin(x) dx.`, kind: 'expr', ans: 'pi', disp: 'π', steps: ['By parts with u = x, dv = sin x dx: −x cos x + ∫cos x dx.', '[−x cos x + sin x] from 0 to π = π.'], meta: { t: 'xsin' }, ...EXACT };
   });
 
-const improper = sk('improper', 'Improper integrals', 'Analysis', 11.2, 13, ['dint', 'limits'], 'Integrals out to infinity',
-  ['Replace ∞ by a limit: ∫ from a to ∞ = lim as b → ∞ of ∫ from a to b.', '∫ from 1 to ∞ of x⁻ᵖ dx = 1/(p − 1) when p > 1.', '∫ from 0 to ∞ of e⁻ᵏˣ dx = 1/k. ∫ from 0 to ∞ of xⁿ e⁻ˣ dx = n!.'], 'If the limit is infinite the integral diverges. All of these converge.',
+const improper = sk('improper', 'Improper integrals', 'Analysis', 11.2, 13, ['dint', 'limits'], 'Improper integrals',
+  ['An improper integral reaches to infinity, or hits a value where the function blows up. Treat the awkward end as a limit.', 'Example: the integral of 1/x^2 from 1 to infinity. Replace infinity with t: integrate to get [-1/x] from 1 to t, which is 1 - 1/t.', 'As t grows, 1/t shrinks to 0, so the integral is 1. It converges.', 'The same shape with 1/x gives ln(t) - 0, which grows forever: that one diverges.', 'A blow-up inside the range, like the integral of 1/sqrt(x) from 0 to 1, is handled the same way: approach the bad end and see if the values settle. This one settles to 2.'], 'Type the number if it converges, or a fraction like 3/2.',
   (t, r) => {
     const v = r.f();
     if (v < 0.4) { const p = r.i(2, 6); return fracQ(`Evaluate @int(1|∞) @(1|x^${p}) dx.`, fr(1, p - 1), [`∫ x^(−${p}) dx = x^(${1 - p})/(${1 - p}).`, `As the upper limit → ∞ the term goes to 0, leaving 1/${p - 1}.`], { meta: { t: 'pow', p } }); }
@@ -119,8 +119,8 @@ const improper = sk('improper', 'Improper integrals', 'Analysis', 11.2, 13, ['di
   });
 
 // ---------- ODEs ----------
-const ode = sk('ode', 'Differential equations', 'Analysis', 10.6, 12.6, ['dint'], 'Solving differential equations',
-  ['Separable: move all y to one side, all x to the other, and integrate both.', 'y′ = ky has solution y = Ce^(kx).', 'Second order y″ + by′ + cy = 0: solve r² + br + c = 0 and use e^(r₁x), e^(r₂x).'], 'Use the starting value to find the constant.',
+const ode = sk('ode', 'Differential equations', 'Analysis', 10.6, 12.6, ['dint'], 'Separable differential equations',
+  ['A differential equation links y to its derivative dy/dx. Solving it means finding the function y(x) behind it.', 'A separable one lets you split the letters: all the y parts with dy on one side, all the x parts with dx on the other, then integrate both sides.', 'Example: dy/dx = 2x with y(0) = 1. Split: dy = 2x dx. Integrate both sides: y = x^2 + c.', 'Use the starting value to pin down c: y(0) = 1 means 1 = 0 + c, so c = 1 and y = x^2 + 1.', 'A starting value like y(0) = 1 is called an initial condition: it picks one solution out of the family.', 'Example: dy/dx = y grows at its own rate, and its solution is y = A e^x (e is the number about 2.718). With y(0) = 3, A = 3, so y = 3e^x and y(1) = 3e.'], 'Type the answer as a number or in terms of e, like 3e or 2e^2.',
   (t, r) => {
     const v = r.f();
     if (v < 0.35) { const k = pickNZ(r, -3, 3), c = pickNZ(r, 1, 5); return { prompt: `y′ = ${coef(k)}y with y(0) = ${c}. Find y(1).`, kind: 'expr', ans: `${c}*e^${k}`, disp: `${c}e^${iS(k)}`, steps: [`The solution is y = Ce^(${coef(k)}x).`, `y(0) = ${c} gives C = ${c}.`, `y(1) = ${c}e^${iS(k)}.`], meta: { t: 'lin', k, c }, ...EXACT }; }
@@ -133,20 +133,20 @@ const ode = sk('ode', 'Differential equations', 'Analysis', 10.6, 12.6, ['dint']
   });
 
 // ---------- Fourier / Laplace / residues ----------
-const laplace = sk('laplace', 'Laplace transforms', 'Analysis', 12.4, 14.4, ['improper'], 'Laplace transform at a point',
-  ['The Laplace transform is L{f}(s) = ∫₀^∞ f(t) e⁻ˢᵗ dt.', 'L{tⁿ} = n!/sⁿ⁺¹ and L{eᵃᵗ} = 1/(s − a).', 'Substitute the value of s at the end.'], 'The transform of eᵃᵗ needs s > a.',
+const laplace = sk('laplace', 'Laplace transforms', 'Analysis', 12.4, 14.4, ['improper'], 'Laplace transforms',
+  ['The Laplace transform rewrites a function f(t) as a new function F(s). It turns calculus problems into algebra, which is why engineers use it.', 'The transforms worth memorising: 1 becomes 1/s; t becomes 1/s^2; t^n becomes n!/s^(n+1); e^(at) becomes 1/(s - a).', 'Example: the Laplace transform of t^2 is 2!/s^3 = 2/s^3. The question may ask for the numerator: 2.', 'Linearity means you can split sums and pull out constants: the transform of 3t + 2 is 3/s^2 + 2/s.', 'Example: the transform of e^(3t) is 1/(s - 3).'], 'Give the number or entry asked for, like the numerator.',
   (t, r) => {
     const n = r.i(1, 4), s = r.i(2, 5); let f = 1; for (let i = 2; i <= n; i++) f *= i;
     if (r.f() < 0.5) return fracQ(`Find L{t^${n}} at s = ${s}, where L{f}(s) = @int(0|∞) f(t)e^(${MINUS}st) dt.`, fr(f, s ** (n + 1)), [`L{tⁿ} = n!/sⁿ⁺¹.`, `${n}!/${s}^${n + 1} = ${frS(fr(f, s ** (n + 1)))}.`], { meta: { t: 'tn', n, s } });
     const a = r.i(-2, 1), s2 = s + 2; return fracQ(`Find L{e^(${coef(a) === '' ? '' : iS(a)}t)} at s = ${s2}, where L{f}(s) = @int(0|∞) f(t)e^(${MINUS}st) dt.`.replace('e^(t)', 'e^t'), fr(1, s2 - a), [`L{eᵃᵗ} = 1/(s − a) with a = ${iS(a)}.`, `1/(${s2} − (${iS(a)})) = ${frS(fr(1, s2 - a))}.`], { meta: { t: 'eat', a, s: s2 } });
   });
 
-const fourier = sk('fourier', 'Fourier coefficients', 'Analysis', 13, 15, ['dint', 'improper'], 'Fourier sine coefficients',
-  ['For f(x) = x on (−π, π), bₙ = (1/π) ∫ x sin(nx) dx over (−π, π).', 'Integrate by parts to get bₙ = 2(−1)ⁿ⁺¹/n.', 'Substitute n.'], 'x is odd, so every aₙ is 0 and only the sine terms remain.',
+const fourier = sk('fourier', 'Fourier coefficients', 'Analysis', 13, 15, ['dint', 'improper'], 'Fourier coefficients',
+  ['A Fourier series rebuilds a repeating function as a sum of sines and cosines. The coefficients a_n and b_n measure how much of each wave is in the mix.', 'On the interval -π to π, the formulas are a_n = (1/π) × the integral of f(x) cos(nx) dx, and b_n the same with sin(nx).', 'A shortcut: an even function (mirror image about the vertical axis, like x^2) has all b_n = 0. An odd function (like x) has all a_n = 0 except possibly a_0.', 'Example: f(x) = x on -π to π is odd, so every a_n is 0, and b_1 works out to 2.', 'The a_0 term is the average value of the function over the interval, times 2 in this convention.'], 'Type the coefficient asked for, as a number or fraction.',
   (t, r) => { const n = r.i(1, 7); const c = fr(2 * (n % 2 === 1 ? 1 : -1), n); return fracQ(`The Fourier series of f(x) = x on (−π, π) is a₀/2 + Σ(aₙcos(nx) + bₙsin(nx)). Find b_${n}.`, c, ['bₙ = (1/π) ∫ x sin(nx) dx. Integrate by parts.', `bₙ = 2(−1)^(n+1)/n.`, `For n = ${n}: ${frS(c)}.`], { meta: { t: 'fourier', n } }); });
 
-const residue = sk('residue', 'Residues', 'Analysis', 13.2, 15.2, ['limits'], 'Residue at a simple pole',
-  ['At a simple pole z = a of f(z) = P(z)/((z − a)(z − b)), the residue is P(a)/(a − b).', 'This is the limit of (z − a)f(z) as z → a.', 'The contour integral is 2πi times the sum of residues inside.'], 'Residue at a simple pole: cover up the factor and substitute.',
+const residue = sk('residue', 'Residues', 'Analysis', 13.2, 15.2, ['limits'], 'Residues of a pole',
+  ['A pole is a point where a function blows up, like z = 1 in 1/(z - 1). The residue is a single number that captures how it blows up there.', 'For a simple pole at z = a (one factor of (z - a) in the denominator), the residue is the limit of (z - a) × f(z) as z approaches a: multiply out the bad factor and substitute.', 'Example: the residue of 3/(z - 2) at z = 2. Multiply by (z - 2): just 3. So the residue is 3.', 'Example: the residue of (z + 1)/(z - 1) at z = 1. Multiply by (z - 1) and substitute z = 1: (1 + 1) = 2.', 'Example: e^z/(z - 2) at z = 2 gives e^2.', 'Residues matter because the integral of a function around a loop is 2πi times the sum of the residues inside it.'], 'Type the number, or in terms of e like e^2.',
   (t, r) => {
     let a = r.i(-3, 3), b = r.i(-3, 3); if (a === b) b = a + 2;
     const p0 = r.i(-3, 4), p1 = r.i(-2, 3), p2 = r.i(0, 2); const P = (z: number) => p0 + p1 * z + p2 * z * z;
@@ -158,8 +158,8 @@ const residue = sk('residue', 'Residues', 'Analysis', 13.2, 15.2, ['limits'], 'R
 
 // ---------- complex numbers ----------
 const cmul = (a: number[], b: number[]) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
-const cplx = sk('cplx', 'Complex numbers', 'Analysis', 10, 11.8, ['quad'], 'Arithmetic with complex numbers',
-  ['i² = −1.', 'Multiply: (a + bi)(c + di) = (ac − bd) + (ad + bc)i.', 'Divide: multiply top and bottom by the conjugate of the bottom.'], 'The modulus of a + bi is √(a² + b²).',
+const cplx = sk('cplx', 'Complex numbers', 'Analysis', 10, 11.8, ['quad'], 'Complex numbers',
+  ['A complex number is written a + bi, where i is the square root of -1 (so i^2 = -1) and a and b are ordinary numbers.', 'Add and subtract by combining matching parts: (2 + 3i) + (1 - i) = 3 + 2i.', 'Multiply out like brackets, then replace i^2 with -1: (2 + i)(1 + 3i) = 2 + 6i + i + 3i^2 = 2 + 7i - 3 = -1 + 7i.', 'The modulus |a + bi| is its distance from the origin: sqrt(a^2 + b^2). So |3 + 4i| = 5.', 'The conjugate of a + bi is a - bi, and multiplying a complex number by its conjugate gives its modulus squared: (3 + 4i)(3 - 4i) = 25.', 'To divide, multiply top and bottom by the conjugate of the bottom.'], 'Give the number asked for: a real part, an imaginary part (without the i) or a modulus.',
   (t, r) => {
     const v = r.f(); const z = [pickNZ(r, -5, 6), pickNZ(r, -5, 6)], w = [pickNZ(r, -4, 5), pickNZ(r, -4, 5)];
     const zs = (c: number[]) => `${iS(c[0])} ${c[1] < 0 ? MINUS : '+'} ${Math.abs(c[1]) === 1 ? '' : Math.abs(c[1])}i`;
@@ -172,8 +172,8 @@ const cplx = sk('cplx', 'Complex numbers', 'Analysis', 10, 11.8, ['quad'], 'Arit
     return { prompt: `Find @(${zs(z)}|${zs(w)}) in the form a + bi.`, kind: 'complex', ans: [frVal(re), frVal(im)], disp: `${frS(re)} ${im.n < 0 ? MINUS : '+'} ${frS(fr(Math.abs(im.n), im.d))}i`, note: 'Enter a and b as integers or fractions.', steps: [`Multiply top and bottom by the conjugate ${zs([w[0], -w[1]])}.`, `Bottom: ${w[0]}² + ${w[1]}² = ${D}.`, `Top: ${iS(num[0])} ${num[1] < 0 ? MINUS : '+'} ${Math.abs(num[1])}i. Divide by ${D}.`], meta: { t: 'cdiv', z, w } };
   });
 
-const cargument = sk('carg', 'Argument of a complex number', 'Analysis', 10.8, 12.4, ['cplx', 'trigv'], 'Argument and De Moivre',
-  ['The argument is the angle from the positive real axis, between −π and π.', 'arg(1 + i) = π/4. Multiplying complex numbers adds their arguments.', 'Reduce the total angle back into (−π, π].'], 'Draw the number on an Argand diagram to pick the right quadrant.',
+const cargument = sk('carg', 'Argument of a complex number', 'Analysis', 10.8, 12.4, ['cplx', 'trigv'], 'Argument of a complex number',
+  ['A complex number a + bi sits at the point (a, b) in the plane. Its modulus is its distance from 0; its argument is the angle the line from 0 makes with the positive x-axis, measured in radians (π radians = 180°).', 'The argument comes from the tangent: angle = tan^-1(b/a), with care for which quarter of the plane the point is in.', 'The arguments of special points: a positive real like 5 has argument 0; a negative real like -3 has argument π; a positive imaginary like 4i has argument π/2; -2i has -π/2.', 'Example: the argument of 1 + i. The point is (1, 1), at 45°, so the argument is π/4.', 'Example: the argument of -1 + i. The point is at 135°, so the argument is 3π/4.'], 'Type the answer as a multiple of π, like pi/4 or 3pi/4.',
   (t, r) => {
     const s = [[1, 1], [-1, 1], [-1, -1], [1, -1]][r.i(0, 3)]; const n = t < 0.4 ? 1 : r.i(2, 7);
     let eighths = 0; const base = Math.round(Math.atan2(s[1], s[0]) / (Math.PI / 4)); eighths = base * n; eighths = ((eighths + 3) % 8 + 8) % 8 - 3; if (eighths <= -4) eighths += 8; if (eighths === -4) eighths = 4;

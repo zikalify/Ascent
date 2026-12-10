@@ -16,7 +16,7 @@ function groupRight(s: string, start: number): number { // end index (exclusive)
   return e;
 }
 export function typeset(raw: string): string {
-  let s = raw.replace(/√\(/g, 'sqrt(').replace(/√(\d+|[a-zA-Z])/g, 'sqrt($1)').replace(/\*/g, '·');
+  let s = raw.replace(/√\(/g, 'sqrt(').replace(/√(\d+(?:\.\d+)?|[a-zA-Z])/g, 'sqrt($1)').replace(/\*/g, '·');
   s = s.replace(/[⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => '^' + (m.startsWith('⁻') ? '-' : '') + m.replace(/⁻/g, '').split('').map(d => '0123456789'['⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(d)]).join(''));
   let guard = 0;
   for (;;) {

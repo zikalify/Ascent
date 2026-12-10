@@ -5,7 +5,7 @@ export type Visual =
   | { k: 'tri3'; angles: [string, string, string] }
   | { k: 'straight'; angles: [string, string] }
   | { k: 'circle'; label: string; mode: 'r' | 'd' }
-  | { k: 'graph'; line?: { m: number; c: number }; pts?: { x: number; y: number; label?: string }[]; xr: [number, number]; yr: [number, number] }
+  | { k: 'graph'; line?: { m: number; c: number }; unitGrid?: boolean; pts?: { x: number; y: number; label?: string }[]; xr: [number, number]; yr: [number, number] }
   | { k: 'bars'; labels: string[]; values: number[]; unit?: string }
   | { k: 'table'; head: string[]; rows: (string | number)[][] }
   | { k: 'emoji'; items: { e: string; n: number }[] }
@@ -30,6 +30,7 @@ export interface Q {
   tol?: number;
   dims?: [number, number]; // matrix rows, cols
   col?: boolean; // tuple shown as a column vector
+  keys?: 'radical'; // only the symbol needed for numeric radical answers
   pad?: 'calc'; // maths keypad
   useE?: boolean; // e is the constant 2.718...
   plot?: PlotSpec;

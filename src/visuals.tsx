@@ -138,7 +138,7 @@ export const VisualView: React.FC<{ v: Visual }> = ({ v }) => {
       const stepOf = (lo: number, hi: number) => { const n = hi - lo; return n > 20 ? 5 : n > 10 ? 2 : 1; };
       const sx = stepOf(x0, x1), sy = stepOf(y0, y1);
       const ticksX: number[] = []; for (let i = Math.ceil(x0 / sx) * sx; i <= x1; i += sx) ticksX.push(i);
-      const ticksY: number[] = []; for (let i = Math.ceil(y0 / sy) * sy; i <= y1; i += sy) ticksY.push(i);
+      const ticksY: number[] = []; for (let i = Math.ceil(y0 / (v.unitGrid ? 1 : sy)) * (v.unitGrid ? 1 : sy); i <= y1; i += v.unitGrid ? 1 : sy) ticksY.push(i);
       const num = (t: number) => (t < 0 ? '\u2212' + -t : String(t));
       const halo = { stroke: '#fff', strokeWidth: 3.5, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const };
       return (
@@ -150,7 +150,7 @@ export const VisualView: React.FC<{ v: Visual }> = ({ v }) => {
           {v.line && <line className="mq-draw" clipPath="url(#mqclip)" x1={X(x0 - 1)} y1={Y(v.line.m * (x0 - 1) + v.line.c)} x2={X(x1 + 1)} y2={Y(v.line.m * (x1 + 1) + v.line.c)} stroke={STROKE} strokeWidth="3" strokeLinecap="round" />}
           {v.pts?.map((p, i) => <g key={i}><circle cx={X(p.x)} cy={Y(p.y)} r="5" fill={ACC} stroke="#fff" strokeWidth="2" /></g>)}
           {ticksX.filter(t => t !== 0).map(t => <text key={'tx' + t} x={X(t)} y={H - m + 14} textAnchor="middle" fontSize="10" fill="#3d4656" {...halo}>{num(t)}</text>)}
-          {ticksY.filter(t => t !== 0).map(t => <text key={'ty' + t} x={m - 5} y={Y(t) + 3.5} textAnchor="end" fontSize="10" fill="#3d4656" {...halo}>{num(t)}</text>)}
+          {ticksY.filter(t => t !== 0 && t % sy === 0).map(t => <text key={'ty' + t} x={m - 5} y={Y(t) + 3.5} textAnchor="end" fontSize="10" fill="#3d4656" {...halo}>{num(t)}</text>)}
           <T x={W - m + 9} y={Y(0) + 4} size={12} bold>x</T><T x={X(0)} y={m - 8} size={12} bold>y</T>
         </svg>
       );

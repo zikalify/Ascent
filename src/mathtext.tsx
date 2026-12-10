@@ -1,5 +1,5 @@
 import React from 'react';
-import type { MathLine } from './math-layout';
+import { distinguishMath, type MathLine } from './math-layout';
 
 function matchClose(s: string, open: number): number {
   let depth = 0;
@@ -103,11 +103,9 @@ function writtenFractions(text: string): string {
 function presentationSrc(s: string, literal: boolean): string {
   if (literal) return s;
   return writtenFractions(s
-    // This legacy integration result starts with an extra opening parenthesis.
-    .replace(/^@\(\((\d+e\^\d+ \+ 1)\|(\d+)\)$/, '@($1|$2)')
     .replace(/\[\s*\[([^\[\]]+)](\s*,\s*\[[^\[\]]+])+\s*]/g, x => '@mat(' + [...x.matchAll(/\[([^\[\]]+)\]/g)].map(m => m[1].trim()).join(';') + ')')
     .replace(/\b([fF])_([xy]{1,2})\b/g, '$1_($2)')
-    .replace(/√\(([^(]*)\)/g, 'sqrt($1)')
+    .replace(/√(?=\()/g, 'sqrt')
     .replace(/√(\d+(?:\.\d+)?|[A-Za-z])(?![\p{L}])/gu, 'sqrt($1)'));
 }
 
@@ -162,7 +160,16 @@ export function renderMath(src: string, keyBase = 'm', depth = 0): React.ReactNo
     }
     if (src.startsWith('sqrt(', i)) {
       const end = matchClose(src, i + 4);
-      if (end >= 0) { add(<span className="mq-rad">√<span className="mq-radc">{sub(src.slice(i + 5, end))}</span></span>); i = end + 1; continue; }
+      if (end >= 0) {
+        // Keep adjacent coefficients with their roots while preserving prose spaces.
+        const coefficient = buf.match(/(?:^|[^\p{L}\d.])((?:\d+(?:\.\d+)?[A-Za-zπ]?|[A-Za-zπ]))$/u)?.[1] ?? '';
+        buf = buf.slice(0, buf.length - coefficient.length);
+        add(<span className="mq-atom mq-rad">{coefficient}<span className="mq-root-shape"><span className="mq-root-text">√</span><svg className="mq-root-ink" aria-hidden="true" width="100%" height="100%">
+          <svg width=".68em" height="100%" viewBox="0 0 14 24" preserveAspectRatio="none"><path d="M1 14 L4 12.5 L7 22 L12.5 1.6 L14 1.6" /></svg>
+          <line x1=".61em" x2="100%" y1="6.67%" y2="6.67%" />
+        </svg><span className="mq-radc">{sub(src.slice(i + 5, end))}</span></span></span>);
+        i = end + 1; continue;
+      }
     }
     if (depth === 0 && (c === '(' || c === '[')) {
       const group = src.slice(i).match(shortGroup);
@@ -184,8 +191,17 @@ export function MathText({ text, className, literal = false }: { text: string; c
   return <span className={className}>{renderMath(presentationSrc(text, literal))}</span>;
 }
 
+export function MathProse({ text, literal = false }: { text: string; literal?: boolean }) {
+  return <>{distinguishMath(text).map((p, i) => p.kind === 'prose' ? p.text : literal ?
+    <code key={i} className="mq-entry-syntax">{p.text}</code> :
+    <MathText key={i} text={p.text} className={p.kind === 'expression' ? `mq-expression${p.text.length <= 29 ? ' is-short' : ''}` : 'mq-symbol'} />)}</>;
+}
+
 export function MathLines({ lines }: { lines: MathLine[] }) {
-  return <>{lines.map(({ text, kind }, i) => <React.Fragment key={i}>{i > 0 ? ' ' : null}<MathText text={text} className={kind ? `mq-line mq-line-${kind}` : undefined} /></React.Fragment>)}</>;
+  return <>{lines.map(({ text, kind }, i) => <React.Fragment key={i}>{i > 0 ? ' ' : null}{kind === 'formula' ?
+    <MathText text={text} className="mq-line mq-line-formula" /> :
+    <span className={kind === 'ask' ? 'mq-line mq-line-ask' : undefined}><MathProse text={text} /></span>}
+  </React.Fragment>)}</>;
 }
 
 export { typeset, needsTypeset } from './typeset';

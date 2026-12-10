@@ -8,9 +8,10 @@ import { skillsNT } from './sk_nt';
 import { skills6 } from './skills6';
 import { equivalent, normalise, numberValue, parseExpr } from './expr';
 
+import { guideExamples } from './guide-examples';
 import { REQUIRED } from './progression-map';
 
-export const SKILLS: Skill[] = [...skills1, ...skills2, ...skills3, ...skills6, ...skillsLA, ...skillsAN, ...skillsNT];
+export const SKILLS: Skill[] = [...skills1, ...skills2, ...skills3, ...skills6, ...skillsLA, ...skillsAN, ...skillsNT].map(s => ({ ...s, guide: { ...s.guide, steps: [...s.guide.steps, ...(guideExamples[s.id] ?? [])] } }));
 export const SKILL_BY_ID: Record<string, Skill> = Object.fromEntries(SKILLS.map(s => [s.id, s]));
 
 // ---------------- Answer checking ----------------
@@ -79,7 +80,9 @@ export function checkAnswer(q: Q, raw: string, mcIndex?: number): Verdict {
   if (!input) return { status: 'retry', msg: 'Enter an answer.' };
   const bad: Verdict = { status: 'retry', msg: "Can't read that answer." };
   if (q.kind === 'num') {
-    let s = normalise(input).replace(/^[a-z]=/, '').replace(/[£$€₱¥₹₩%°]/g, '');
+    let s = normalise(input).replace(/^[a-z]=/, '');
+    if (s.includes('%') && q.unit !== '%') return { status: 'retry', msg: 'Enter a number without a percent sign.' };
+    s = s.replace(/°c$/, '').replace(/[£$€₱¥₹₩%°]/g, '');
     if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
     s = s.replace(/(cm|mm|km|m|kg|g|h|hours?|min|mins|s)?(\^?[23]|²|³)?(\/(h|s|hr))?$/, (m) => (/^\d/.test(m) ? m : ''));
     s = s.replace(/^(-?\d+),(\d{1,2}|\d{4,})$/, '$1.$2'); // decimal comma from some phone keyboards

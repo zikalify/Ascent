@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalState } from './instinct-shim';
-import { MathText, MathLines } from './mathtext';
+import { MathText, MathLines, MathProse } from './mathtext';
 import { questionLayout, stepLayout } from './math-layout';
 import { AnswerArea } from './inputs';
 import { VisualView } from './visuals';
@@ -300,13 +300,13 @@ export function App() {
           
           <h1 className="mq-prompt"><MathLines lines={questionLayout(q.prompt)} /></h1>
           {q.visual && <div className="mq-visual"><VisualView v={q.visual} /></div>}
-          {q.note && <p className="mq-note"><MathText text={q.note} literal /></p>}
+          {q.note && <p className="mq-note"><MathProse text={q.note} literal /></p>}
 
           {q.kind === 'mc' ? (
             <div className="mq-choices" role="radiogroup">
               {q.choices!.map((c, i) => {
                 const picked = live.mc === i, isAns = i === q.ans;
-                return <button key={i} type="button" role="radio" aria-checked={picked} disabled={done} className={'mq-choice' + (picked ? ' is-picked' : '') + (done && isAns ? ' is-ans' : '') + (done && picked && !isAns ? ' is-bad' : '')} onClick={() => setLive({ ...live, mc: i, msg: undefined })}><MathText text={c} /></button>;
+                return <button key={i} type="button" role="radio" aria-checked={picked} disabled={done} className={'mq-choice' + (picked ? ' is-picked' : '') + (done && isAns ? ' is-ans' : '') + (done && picked && !isAns ? ' is-bad' : '')} onClick={() => setLive({ ...live, mc: i, msg: undefined })}><MathProse text={c} /></button>;
               })}
             </div>
           ) : (
@@ -346,7 +346,7 @@ export function App() {
           </button>
           <div className="mq-guide-body"><div>
             <ol>{pick.skill.guide.steps.map((s, i) => <li key={i}><MathLines lines={stepLayout(withMul(s, mulForLevel(pick.level)))} /></li>)}</ol>
-            {pick.skill.guide.tip && <p className="mq-tip"><b>Tip:</b> <MathText text={withMul(pick.skill.guide.tip, mulForLevel(pick.level))} literal /></p>}
+            {pick.skill.guide.tip && <p className="mq-tip"><b>Tip:</b> <MathProse text={withMul(pick.skill.guide.tip, mulForLevel(pick.level))} literal /></p>}
             {live.usedGuide && !done && <p className="mq-muted">Guide used before answering: counts for less.</p>}
           </div></div>
         </div>

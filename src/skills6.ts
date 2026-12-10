@@ -40,7 +40,7 @@ const plotint: Skill = {
     // parabola y = x^2, line through (a, a^2) and (b, b^2): y = (a+b)x - ab
     const m = a + b, c = -a * b;
     const pts = [[a, a * a], [b, b * b]];
-    return { prompt: `Mark the points where y = x² meets ${lineEq(m, c)}.`, kind: 'plot', plot: { mode: 'points', xr: [-5, 5], yr: [-2, 10], max: 4 }, ans: pts, disp: pts.map(pt).join(' and '), steps: [`Set x² = ${lineEq(m, c).slice(4)}.`, `Rearrange: x² ${m === 0 ? '' : (m > 0 ? `${MINUS} ` : '+ ') + Math.abs(m) + 'x '}${c === 0 ? '' : (c > 0 ? `${MINUS} ` : '+ ') + Math.abs(c)} = 0, which is (x ${a <= 0 ? '+' : MINUS} ${Math.abs(a)})(x ${b <= 0 ? '+' : MINUS} ${Math.abs(b)}) = 0.`, `x = ${iS(a)} or x = ${iS(b)}. Then y = x² gives ${pt(pts[0])} and ${pt(pts[1])}.`] };
+    return { prompt: `Mark the points where y = x² meets ${lineEq(m, c)}.`, kind: 'plot', plot: { mode: 'points', xr: [-5, 5], yr: [-2, Math.max(10, ...pts.map(p => p[1]))], max: 4 }, ans: pts, disp: pts.map(pt).join(' and '), steps: [`Set x² = ${lineEq(m, c).slice(4)}.`, `Rearrange: x² ${m === 0 ? '' : (m > 0 ? `${MINUS} ` : '+ ') + Math.abs(m) + 'x '}${c === 0 ? '' : (c > 0 ? `${MINUS} ` : '+ ') + Math.abs(c)} = 0, which is (x ${a <= 0 ? '+' : MINUS} ${Math.abs(a)})(x ${b <= 0 ? '+' : MINUS} ${Math.abs(b)}) = 0.`, `x = ${iS(a)} or x = ${iS(b)}. Then y = x² gives ${pt(pts[0])} and ${pt(pts[1])}.`] };
   },
 };
 export const skills6: Skill[] = [plotpts, plotline, plotroots, plotint];

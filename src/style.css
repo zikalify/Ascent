@@ -102,7 +102,12 @@ body { background: #f2eee3; }
 .mq-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 .15em; line-height: 1.15; font-size: .9em; }
 .mq-frac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 .25em .06em; }
 .mq-frac > span:last-child { padding: .06em .25em 0; }
-.mq-rad { white-space: nowrap; } .mq-radc { border-top: 2px solid currentColor; padding: 0 .12em; margin-left: 1px; }
+/* The stroke and hook share the same geometry, independent of the text font.
+   The root reserves its own headroom, including in compact formula boxes. */
+.mq-root-shape { position: relative; display: inline-block; white-space: nowrap; padding: .23em .12em .07em .73em; line-height: 1.04; }
+.mq-root-ink { position: absolute; inset: 0; pointer-events: none; fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.mq-root-ink path, .mq-root-ink line { vector-effect: non-scaling-stroke; }
+.mq-root-text { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mq-root sup { font-size: .72em; line-height: 0; vertical-align: baseline; position: relative; top: -.5em; margin-left: .06em; font-weight: 700; }
 .mq-loading { display: flex; gap: 8px; justify-content: center; padding-top: 30vh; }
 .mq-dot { width: 10px; height: 10px; background: var(--ink); animation: mq-bounce 1s infinite steps(4); }
@@ -227,7 +232,6 @@ body { background: #f2eee3; }
 .mq-atom { display: inline-block; }
 .mq-frac { font-size: .91em; margin-inline: .12em; }
 .mq-frac > span:first-child { align-self: stretch; text-align: center; border-bottom-width: 1px; }
-.mq-radc { border-top-width: 1px; }
 .mq-root sub { font-size: .72em; line-height: 0; vertical-align: baseline; position: relative; top: .3em; }
 .mq-mat-grid { display: grid; align-items: center; gap: .24em .52em; padding: .13em .16em; font-size: .92em; line-height: 1.25; }
 .mq-mat-grid > span { text-align: center; white-space: nowrap; }
@@ -258,3 +262,14 @@ body { background: #f2eee3; }
   .mq-tup, .mq-iv { gap: 5px; }
   .mq-iv .mq-br { width: 29px; }
 }
+
+/* Maths within a sentence uses a different typeface and tint from prose.
+   Expressions have a border as well, so the distinction never relies on color. */
+.mq-symbol, .mq-expression { font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums; color: #193657; }
+.mq-symbol { font-style: italic; background: #edf1f7; padding: 0 .12em; border-radius: .13em; white-space: nowrap; }
+.mq-expression { display: inline; padding: .04em .25em; border: 1px solid #9daabe; border-radius: .15em; background: #edf1f7; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.mq-line-formula { color: #193657; font-family: var(--serif); }
+.mq-entry-syntax { font-family: var(--mono); background: #edf1f7; color: #193657; border-radius: .13em; padding: 0 .15em; }
+
+.mq-expression.is-short { display: inline-block; white-space: nowrap; }
+.mq-expression:has(.mq-root-shape) { line-height: 1.46; padding-block: .13em; }

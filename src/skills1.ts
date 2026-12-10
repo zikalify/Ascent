@@ -41,7 +41,7 @@ const addsub: Skill = {
     const a = r.i(mag, mag * 4), b = r.i(Math.max(4, Math.ceil(mag / 2)), mag * 3);
     if (r.f() < 0.5) {
       const b10 = Math.round(b / 10) * 10, d = b10 - b;
-      return num(r.pick([`What is ${a} + ${b}?`, `${a} + ${b} = ?`]), a + b, [`Round ${b} to ${b10}: ${a} + ${b10} = ${a + b10}.`, `We added ${Math.abs(d)} ${d > 0 ? 'too much' : 'too little'}, so ${d > 0 ? 'take it off' : 'add it back'}: ${a + b10} ${d > 0 ? '-' : '+'} ${Math.abs(d)} = ${a + b}.`]);
+      return num(r.pick([`What is ${a} + ${b}?`, `${a} + ${b} = ?`]), a + b, [`Round ${b} to ${b10}: ${a} + ${b10} = ${a + b10}.`, d === 0 ? `No rounding was needed, so the sum is ${a + b}.` : `We added ${Math.abs(d)} ${d > 0 ? 'too much' : 'too little'}, so ${d > 0 ? 'take it off' : 'add it back'}: ${a + b10} ${d > 0 ? '-' : '+'} ${Math.abs(d)} = ${a + b}.`]);
     }
     const hi = Math.max(a, b) + r.i(0, 5), lo = Math.min(a, b);
     return num(`What is ${hi} - ${lo}?`, hi - lo, [`Count up from ${lo} to ${hi}, or subtract column by column.`, `${hi} - ${lo} = ${hi - lo}.`], { visual: t < 0.3 && hi < 40 ? { k: 'emoji', items: [{ e: '🍎', n: hi }] } : undefined });
@@ -137,20 +137,20 @@ const powers: Skill = {
 };
 const stdform: Skill = {
   id: 'stdform', name: 'Scientific notation', topic: 'Number', lo: 5.5, hi: 7.5, pre: ['powers'],
-  guide: { title: 'Scientific notation', steps: ['Scientific notation writes a very big or very small number as a × 10^n: a number between 1 and 10, times a power of ten.', 'Example: write 45,000 in scientific notation. Move the decimal point (it starts at the end: 45000.) left until the number is between 1 and 10: 4.5. You moved 4 places.', 'That 4 becomes the power: 45,000 = 4.5 × 10^4. It works because 10^4 = 10,000 and 4.5 × 10,000 = 45,000.', 'Big numbers give a positive power. Small numbers below 1 give a negative power: 0.0032 = 3.2 × 10^-3, because the point moved 3 places the other way.', 'To check, multiply back out: 3.2 × 10^-3 means 3.2 ÷ 1000 = 0.0032.'], tip: 'Type it like 3.2 x 10^4 (a plain x or * is fine).' },
+  guide: { title: 'Scientific notation', steps: ['Scientific notation writes a very big or very small number as a × 10^n: a number at least 1 and less than 10, times a power of ten.', 'Example: write 45,000 in scientific notation. Move the decimal point (it starts at the end: 45000.) left until the number is between 1 and 10: 4.5. You moved 4 places.', 'That 4 becomes the power: 45,000 = 4.5 × 10^4. It works because 10^4 = 10,000 and 4.5 × 10,000 = 45,000.', 'Numbers at least 10 give a positive power. From 1 up to but not including 10 the power is zero. Positive numbers below 1 give a negative power: 0.0032 = 3.2 × 10^-3, because the point moved 3 places the other way.', 'To check, multiply back out: 3.2 × 10^-3 means 3.2 ÷ 1000 = 0.0032.'], tip: 'Type it like 3.2 x 10^4 (a plain x or * is fine).' },
   gen: (t, r) => {
     const a = Math.round((1 + r.f() * 8.9) * 10) / 10;
     const n = r.pick([-6, -5, -4, -3, 3, 4, 5, 6, 7]);
     const value = a * 10 ** n;
     const shown = n < 0 ? value.toFixed(-n + 1).replace(/0+$/, '') : fmt(Math.round(value));
-    return { prompt: `Write ${shown} in scientific notation.`, kind: 'sf', ans: [a, n], disp: `${a} x 10^${n}`, note: 'Format: a x 10^n', steps: [`Move the decimal point to get ${a} (a number between 1 and 10).`, `That is ${Math.abs(n)} places ${n > 0 ? 'to the left, so n is positive' : 'to the right, so n is negative'}.`, `${shown} = ${a} x 10^${n}.`] };
+    return { prompt: `Write ${shown} in scientific notation.`, kind: 'sf', ans: [a, n], disp: `${a} x 10^${n}`, note: 'Format: a x 10^n', steps: [`Move the decimal point to get ${a} (a number at least 1 and less than 10).`, `That is ${Math.abs(n)} places ${n > 0 ? 'to the left, so n is positive' : 'to the right, so n is negative'}.`, `${shown} = ${a} x 10^${n}.`] };
   },
 };
 
 // ---------- Fractions, decimals, percentages ----------
 const fsimp: Skill = {
   id: 'fsimp', name: 'Simplifying fractions', topic: 'Fractions', lo: 2.5, hi: 4.5, pre: ['divi', 'hcflcm'],
-  guide: { title: 'Simplify a fraction', steps: ['A fraction like @(6|8) shows a top number (how many parts you have) over a bottom number (how many parts make a whole).', 'Simplifying a fraction means writing the same amount with smaller numbers: @(6|8) is the same amount as @(3|4), just neater.', 'Example: Simplify @(6|8). Find a number that divides both top and bottom: 6 and 8 both divide by 2.', 'Divide both by it: 6 ÷ 2 = 3 and 8 ÷ 2 = 4, so @(6|8) = @(3|4). Dividing top and bottom by the same number never changes the amount.', 'Stop when nothing divides both. 3 and 4 share no factor, so @(3|4) is fully simplified.', 'If you can spot the biggest shared number (the GCD), divide by it in one go: for @(12|18) the GCD is 6, giving @(2|3) straight away.'], tip: 'Type fractions like 3/4, with the top number first.' },
+  guide: { title: 'Simplify a fraction', steps: ['A fraction like @(6|8) shows a top number (how many parts you have) over a bottom number (how many parts make a whole).', 'Simplifying a fraction means writing the same amount with smaller numbers: @(6|8) is the same amount as @(3|4), just neater.', 'Example: Simplify @(6|8). Find a number that divides both top and bottom: 6 and 8 both divide by 2.', 'Divide both by it: 6 ÷ 2 = 3 and 8 ÷ 2 = 4, so @(6|8) = @(3|4). Dividing top and bottom by the same number never changes the amount.', 'Stop when no number greater than 1 divides both. 3 and 4 share no factor greater than 1, so @(3|4) is fully simplified.', 'If you can spot the biggest shared number (the GCD), divide by it in one go: for @(12|18) the GCD is 6, giving @(2|3) straight away.'], tip: 'Type fractions like 3/4, with the top number first.' },
   gen: (t, r) => {
     const g = r.i(2, 3 + lerp(t, 3, 9)); let n = r.i(1, 9), d = r.i(2, 12);
     while (gcd(n, d) !== 1 || n === d) { n = r.i(1, 9); d = r.i(2, 12); }
@@ -246,16 +246,16 @@ const pchg: Skill = {
     }
     const base = r.pick([50, 80, 120, 200, 250, 400, 640]);
     const yrs = r.i(2, 3), m = 1 + p / 100; const v = base * m ** yrs;
-    return num(`${money(base)} is invested at ${p}% compound interest per year. How much is it worth after ${yrs} years? (to 2 decimal places)`, Math.round(v * 100) / 100, [`Yearly multiplier ${fmt(m)}.`, `${base} x ${fmt(m)}^${yrs} = ${fmt(v, 4)}.`, `Rounded: ${fmt(v, 2)}.`], { unit: CUR, tol: 0.011 });
+    return num(`${money(base)} is invested at ${p}% compound interest per year. How much is it worth after ${yrs} years? (to 2 decimal places)`, Math.round(v * 100) / 100, [`Yearly multiplier ${fmt(m)}.`, `${base} x ${fmt(m)}^${yrs} = ${fmt(v, 4)}.`, `Rounded: ${fmt(v, 2)}.`], { unit: CUR, tol: 1e-6 });
   },
 };
 const ratio: Skill = {
   id: 'ratio', name: 'Ratio & sharing', topic: 'Ratio', lo: 4, hi: 6.5, pre: ['fof', 'divi'],
-  guide: { title: 'Ratio and sharing', steps: ['A ratio like 3:2 says how an amount is split: 3 parts to one person for every 2 parts to another.', 'Example: €50 is shared between Ana and Ben in the ratio 3:2. Add the parts first: 3 + 2 = 5 parts altogether.', 'Find one part: 50 ÷ 5 = 10. So each part is €10.', 'Ana gets 3 parts: 3 × 10 = €30. Ben gets 2 parts: 2 × 10 = €20. Check: 30 + 20 = 50, the full amount.', 'The bigger number in the ratio always gets the bigger share.', 'Later, questions ask you to simplify a ratio instead: divide both sides by the biggest number that divides both, like a fraction. 12:18 = 2:3.'], tip: 'For a simplified ratio type the two numbers, like 2:3 (typing 2, 3 works too).' },
+  guide: { title: 'Ratio and sharing', steps: ['A ratio like 3:2 says how an amount is split: 3 parts to one person for every 2 parts to another.', 'Example: €50 is shared between Ana and Ben in the ratio 3:2. Add the parts first: 3 + 2 = 5 parts altogether.', 'Find one part: 50 ÷ 5 = 10. So each part is €10.', 'Ana gets 3 parts: 3 × 10 = €30. Ben gets 2 parts: 2 × 10 = €20. Check: 30 + 20 = 50, the full amount.', 'A larger part count gives a larger share. If the part counts match, the shares are equal.', 'Later, questions ask you to simplify a ratio instead: divide both sides by the biggest number that divides both, like a fraction. 12:18 = 2:3.'], tip: 'For a simplified ratio type the two numbers, like 2:3 (typing 2, 3 works too).' },
   gen: (t, r) => {
     setCur(r);
     const a = r.i(1, 5), b = r.i(2, 7 - (a > 3 ? 1 : 0)); const parts = a + b; const one = r.i(2, 5 + Math.round(t * 20)); const total = parts * one;
-    if (t < 0.45 || r.f() < 0.4) { const w = r.pick(['bigger', 'smaller']); const ans = w === 'bigger' ? Math.max(a, b) * one : Math.min(a, b) * one; return num(`${money(total)} is shared between Ana and Ben in the ratio ${a}:${b}. How much is the ${w} share?`, ans, [`Parts: ${a} + ${b} = ${parts}.`, `One part: ${total} ÷ ${parts} = ${one}.`, `${w === 'bigger' ? Math.max(a, b) : Math.min(a, b)} x ${one} = ${ans}.`], { unit: CUR }); }
+    if (t < 0.45 || r.f() < 0.4) { const w = r.pick(['bigger', 'smaller']); const ans = w === 'bigger' ? Math.max(a, b) * one : Math.min(a, b) * one; return num(`${money(total)} is shared between Ana and Ben in the ratio ${a}:${b}. How much is ${a === b ? 'each equal share' : `the ${w} share`}?`, ans, [`Parts: ${a} + ${b} = ${parts}.`, `One part: ${total} ÷ ${parts} = ${one}.`, `${w === 'bigger' ? Math.max(a, b) : Math.min(a, b)} x ${one} = ${ans}.`], { unit: CUR }); }
     const g = gcd(a * 6, b * 6); const A = a * 6, B = b * 6;
     return { prompt: `Simplify the ratio ${A}:${B}. Give it as two numbers.`, kind: 'list', ans: [A / g, B / g], disp: `${A / g}:${B / g}`, note: 'Like 2:3 (you can type 2, 3)', steps: [`Divide both by the GCD, ${g}.`, `${A}:${B} = ${A / g}:${B / g}.`] };
   },
@@ -269,7 +269,7 @@ const speed: Skill = {
     if (k === 0 || t < 0.3) return num(`A car 🚗 travels at ${s} km/h for ${h} hours. How far does it go?`, d, [`Distance = speed × time.`, `${s} x ${h} = ${d} km.`], { unit: 'km' });
     if (k === 1) return num(`A train 🚆 covers ${d} km in ${h} hours. What is its average speed in km/h?`, s, [`Speed = distance ÷ time.`, `${d} ÷ ${h} = ${s} km/h.`], { unit: 'km/h' });
     const mins = r.pick([20, 30, 45, 90]); const dd = (s * mins) / 60;
-    return num(`A cyclist 🚴 rides at ${s} km/h. How far do they go in ${mins} minutes?`, dd, [`Change ${mins} minutes to hours: ${mins} ÷ 60 = ${fmt(mins / 60)}.`, `Distance = ${s} x ${fmt(mins / 60)} = ${fmt(dd)} km.`], { unit: 'km' });
+    return num(`A cyclist 🚴 rides at ${s} km/h. How far do they go in ${mins} minutes?`, dd, [`Change ${mins} minutes to hours: ${mins} ÷ 60 = ${fr(mins / gcd(mins, 60), 60 / gcd(mins, 60))} hours.`, `Distance = ${s} × @(${mins}|60) = ${fmt(dd)} km.`], { unit: 'km' });
   },
 };
 export const skills1: Skill[] = [addsub, mult, divi, negs, bidmas, hcflcm, powers, stdform, fsimp, fadd, fmul, fof, perc, fdp, pchg, ratio, speed];

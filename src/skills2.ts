@@ -56,7 +56,12 @@ const linear: Skill = {
     const rhs = a * (x + b) - c * (x - d); // a(x+b) - c(x-d) = rhs
     const coef = a - c, k = a * b + c * d; const sol = (rhs - k) / coef;
     if (coef === 0) return linear.gen(0.2, r);
-    return num(`Solve ${a}(x + ${b}) - ${c}(x - ${d}) = ${rhs}.`, sol, [`Expand: ${a}x + ${a * b} - ${c}x + ${c * d} = ${rhs}.`, `Collect: ${coef}x + ${k} = ${rhs}.`, `${coef}x = ${rhs - k}, so x = ${fmt(sol, 4)}.`], { note: 'x =', tol: 0.001 });
+    const numr = rhs - k, g2 = gcd(Math.abs(numr), Math.abs(coef));
+    let redN = numr / g2, redD = coef / g2;
+    if (redD < 0) { redN = -redN; redD = -redD; }
+    const fracS = redD === 1 ? `${redN}` : `${redN}/${redD}`;
+    const last = redD === 1 ? `${coef}x = ${numr}. Divide both sides by ${coef}: x = ${sol}.` : `${coef}x = ${numr}. Divide both sides by ${coef}: x = ${fracS}${Number.isInteger(sol) ? '' : ` = ${fmt(sol, 4)}`} (typing the fraction works too).`;
+    return num(`Solve ${a}(x + ${b}) - ${c}(x - ${d}) = ${rhs}.`, sol, [`Expand: ${a}x + ${a * b} - ${c}x + ${c * d} = ${rhs}.`, `Collect: ${coef}x + ${k} = ${rhs}.`, last], { note: 'x =', tol: 0.001 });
   },
 };
 const factor: Skill = {

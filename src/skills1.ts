@@ -15,6 +15,22 @@ const setCur = (r: { pick: <T>(a: T[]) => T }) => { CUR = r.pick(CURS); };
 const money = (n: number) => `${CUR}${fmt(n, 2)}`;
 const lerp = (t: number, a: number, b: number) => Math.round(a + t * (b - a));
 const num = (prompt: string, ans: number, steps: string[], extra: Partial<Q> = {}): Q => ({ prompt, kind: 'num', ans, disp: fmt(ans), steps, ...extra });
+// No-calculator steps for p% of an amount: build it from 10%, 5%, 2.5% and 1% pieces.
+const pctSteps = (p: number, base: number): string[] => {
+  const ten = base / 10, five = ten / 2, twofive = five / 2, one = base / 100;
+  const parts: string[] = [];
+  const vals: number[] = [];
+  let rem = p;
+  const tens = Math.floor(rem / 10 + 1e-9);
+  if (tens) { if (tens > 1) parts.push(`${tens * 10}% is ${tens} x ${fmt(ten)} = ${fmt(tens * ten)}`); vals.push(tens * ten); rem -= tens * 10; }
+  if (rem >= 5) { parts.push(`5% is half of 10%: ${fmt(ten)} ÷ 2 = ${fmt(five)}`); vals.push(five); rem -= 5; }
+  if (rem >= 2.5) { parts.push(`2.5% is half of that: ${fmt(five)} ÷ 2 = ${fmt(twofive)}`); vals.push(twofive); rem -= 2.5; }
+  if (rem > 1e-9) { parts.push(`${fmt(rem)}% is ${rem === 1 ? `${fmt(base)} ÷ 100 = ${fmt(one)}` : `${fmt(rem)} x ${fmt(one)} = ${fmt(rem * one)}`}`); vals.push(rem * one); }
+  const lines = [`Build ${fmt(p)}% from easy pieces. 10% of ${fmt(base)} is ${fmt(base)} ÷ 10 = ${fmt(ten)}.`];
+  if (parts.length) lines.push(...parts.map(s => s[0].toUpperCase() + s.slice(1) + '.'));
+  if (vals.length > 1) lines.push(`Add the pieces: ${vals.map(v => fmt(v)).join(' + ')} = ${fmt((base * p) / 100)}.`);
+  return lines;
+};
 
 // ---------- Number ----------
 const addsub: Skill = {
@@ -183,13 +199,13 @@ const fof: Skill = {
 };
 const perc: Skill = {
   id: 'perc', name: 'Percentage of an amount', topic: 'Percentages', lo: 3, hi: 5.5, pre: ['fof'],
-  guide: { title: 'Percentage of an amount', steps: ['A percentage is a fraction out of 100: 20% means 20 out of every 100. So 20% of €450 is 20 hundredths of it.', 'The easy way is to build it from 10%. Example: What is 20% of €450? 10% is a tenth: 450 ÷ 10 = 45.', '20% is two of those: 2 × 45 = 90. So 20% of €450 is €90.', 'For awkward ones add a 1%: 12% of €200 is 10% (20) plus 1% (2) plus 1% (2), which is 24.', 'The decimal way does any percentage in one multiply: turn the percentage into a decimal by dividing by 100, then multiply. 35% = 0.35, so 35% of 80 is 80 × 0.35 = 28.'], tip: 'Just type the number: the unit is already shown next to the answer box.' },
+  guide: { title: 'Percentage of an amount', steps: ['A percentage is a fraction out of 100: 20% means 20 out of every 100. So 20% of €450 is 20 hundredths of it.', 'The easy way is to build it from 10%. Example: What is 20% of €450? 10% is a tenth: 450 ÷ 10 = 45.', '20% is two of those: 2 × 45 = 90. So 20% of €450 is €90.', 'Awkward percentages break into smaller pieces: 5% is half of 10%, 2.5% is half again, and 1% is the amount ÷ 100. So 12% of €200 is 10% (20) plus 1% (2) plus 1% (2), which is 24.', 'Quarters are even quicker: 25% is a quarter (divide by 4), 50% is a half, 75% is a half plus a quarter. So 75% of €80 is 40 + 20 = €60.'], tip: 'Just type the number: the unit is already shown next to the answer box.' },
   gen: (t, r) => {
     setCur(r);
     const p = t < 0.35 ? r.pick([10, 20, 25, 50, 5]) : r.pick([15, 35, 12, 8, 45, 60, 17.5, 2.5, 65]);
     const base = r.pick([40, 60, 80, 120, 200, 240, 360, 450, 800, 1200]);
     const v = (base * p) / 100;
-    return num(`What is ${p}% of ${money(base)}? 🏷️`, v, [`${p}% as a decimal is ${p / 100}.`, `${base} x ${p / 100} = ${fmt(v)}.`], { unit: CUR });
+    return num(`What is ${p}% of ${money(base)}? 🏷️`, v, pctSteps(p, base), { unit: CUR });
   },
 };
 const fdp: Skill = {
@@ -205,12 +221,25 @@ const fdp: Skill = {
 };
 const pchg: Skill = {
   id: 'pchg', name: 'Percentage change', topic: 'Percentages', lo: 5, hi: 7.5, pre: ['perc'],
-  guide: { title: 'Percentage change', steps: ['A percentage change grows or shrinks an amount. The fastest way is a multiplier: one number you multiply by.', 'Increase by 20%: you keep the original 100% and add 20%, so multiply by 1.2. Decrease by 20%: you keep 80%, so multiply by 0.8.', 'Example: a jacket costs €80 and is reduced by 25%. The multiplier is 1 - 0.25 = 0.75. New price: 80 × 0.75 = €60.', 'Later, questions run backwards: after a 25% discount a coat costs €60, what was the original? The original times 0.75 is 60, so divide: 60 ÷ 0.75 = €80.', 'And repeated change multiplies the multiplier by itself: €100 at 10% compound interest for 2 years is 100 × 1.1^2 = 100 × 1.21 = €121.'], tip: 'Just type the number: the unit is already shown next to the answer box.' },
+  guide: { title: 'Percentage change', steps: ['A percentage change grows or shrinks an amount. The no-calculator way is to find the percentage of the amount, then add it on or take it off.', 'Example: a jacket costs €80 and is reduced by 25%. 25% is a quarter: 80 ÷ 4 = 20. Take it off: 80 - 20 = €60.', 'Build other percentages from 10%: a 15% rise on €120 is 10% (12) plus 5% (6), so €18 more, giving €138.', 'Backwards questions give the new price and ask for the original. After a p% cut you are paying (100 - p)% of the original, and that percentage is a fraction: 95% = 19/20, 75% = 3/4, 80% = 4/5.', 'Example: after a 5% discount a coat costs ¥114. You are paying 19/20 of the original. Split the price into 19 parts: 114 ÷ 19 = 6 exactly. The original is 20 of those parts: 20 × 6 = ¥120.', 'This app picks numbers that divide cleanly, so when the new price divides exactly by the top of the fraction (95 → 19, 90 → 9, 75 → 3, 80 → 4), that is your way in.', 'Later, repeated change repeats the steps: €100 at 10% compound interest is 100 → 110 → 121 after two years.'], tip: 'Just type the number: the unit is already shown next to the answer box.' },
   gen: (t, r) => {
     setCur(r);
-    const p = r.pick([5, 10, 12, 15, 20, 25, 30, 40]), base = r.pick([50, 80, 120, 200, 250, 400, 640]);
-    if (t < 0.4) { const up = r.f() < 0.5; const m = 1 + (up ? p : -p) / 100; return num(`A jacket costs ${money(base)}. In a sale ${up ? 'the price rises' : 'it is reduced'} by ${p}%. What is the new price?`, base * m, [`Multiplier: 1 ${up ? '+' : '-'} ${p / 100} = ${fmt(m)}.`, `${base} x ${fmt(m)} = ${fmt(base * m)}.`], { unit: CUR }); }
-    if (t < 0.75) { const m = 1 - p / 100; const now = base * m; return num(`After a ${p}% discount a coat costs ${money(now)}. What was the original price? 🧥`, base, [`${100 - p}% of the original is ${money(now)}. Multiplier ${fmt(m)}.`, `Original = ${fmt(now)} ÷ ${fmt(m)} = ${fmt(base)}.`], { unit: CUR }); }
+    const p = r.pick([5, 10, 12, 15, 20, 25, 30, 40]);
+    if (t < 0.4) {
+      const base = r.pick([50, 80, 120, 200, 250, 400, 640]);
+      const up = r.f() < 0.5;
+      const change = (base * p) / 100;
+      const ans = up ? base + change : base - change;
+      return num(`A jacket costs ${money(base)}. In a sale ${up ? 'the price rises' : 'it is reduced'} by ${p}%. What is the new price?`, ans, [...pctSteps(p, base), `${up ? 'Add it on' : 'Take it off'}: ${fmt(base)} ${up ? '+' : '-'} ${fmt(change)} = ${fmt(ans)}.`], { unit: CUR });
+    }
+    if (t < 0.75) {
+      // fraction trick stays clean: the original is a multiple of 100/gcd(100-p, 100), so the discounted price splits exactly
+      const g0 = gcd(100 - p, 100), a = (100 - p) / g0, b = 100 / g0;
+      const base = b * r.i(Math.max(2, Math.ceil(40 / b)), Math.floor(800 / b));
+      const now = (base * (100 - p)) / 100;
+      return num(`After a ${p}% discount a coat costs ${money(now)}. What was the original price? 🧥`, base, [`You are paying ${100 - p}% of the original, and ${100 - p}% = ${fr(a, b)}.`, `Split ${fmt(now)} into ${a} parts: ${fmt(now)} ÷ ${a} = ${fmt(now / a)}.`, `The original is ${b} parts: ${fmt(now / a)} x ${b} = ${fmt(base)}.`], { unit: CUR });
+    }
+    const base = r.pick([50, 80, 120, 200, 250, 400, 640]);
     const yrs = r.i(2, 3), m = 1 + p / 100; const v = base * m ** yrs;
     return num(`${money(base)} is invested at ${p}% compound interest per year. How much is it worth after ${yrs} years? (to 2 decimal places)`, Math.round(v * 100) / 100, [`Yearly multiplier ${fmt(m)}.`, `${base} x ${fmt(m)}^${yrs} = ${fmt(v, 4)}.`, `Rounded: ${fmt(v, 2)}.`], { unit: CUR, tol: 0.011 });
   },

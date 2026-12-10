@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocalState } from '@instinct/files';
+import { useLocalState } from './instinct-shim';
 import { MathText } from './mathtext';
 import { AnswerArea } from './inputs';
 import { VisualView } from './visuals';
@@ -178,6 +178,33 @@ export function App() {
   const [mapOpen, setMapOpen] = useState(false);
   const [studyOpen, setStudyOpen] = useState(false);
   const [lvOpen, setLvOpen] = useState(false);
+  // Android system back: while a sheet or menu is open, back must close it
+  // instead of leaving the app. We push one history entry when the first
+  // overlay opens; a popstate (system back) closes every overlay, and closing
+  // an overlay any other way consumes the entry so back exits normally.
+  const overlayPushed = useRef(false);
+  useEffect(() => {
+    const onPop = () => {
+      if (!overlayPushed.current) return;
+      overlayPushed.current = false;
+      setMapOpen(false); setStudyOpen(false); setLvOpen(false);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  useEffect(() => {
+    if ((mapOpen || studyOpen || lvOpen) && !overlayPushed.current) {
+      overlayPushed.current = true;
+      history.pushState({ mqOverlay: true }, '');
+    }
+  }, [mapOpen, studyOpen, lvOpen]);
+  const closeOverlays = useCallback(() => {
+    if (overlayPushed.current) {
+      overlayPushed.current = false;
+      history.back(); // consume the pushed entry; the popstate handler no-ops
+    }
+    setMapOpen(false); setStudyOpen(false); setLvOpen(false);
+  }, []);
   const [installEv, setInstallEv] = useState<any>(null);
   useEffect(() => {
     const on = (e: any) => { e.preventDefault(); setInstallEv(e); };
@@ -249,8 +276,8 @@ export function App() {
         <div className="mq-brand"><div><b>Ascent</b></div></div>
         <div className="mq-top-right">
           <div className={'mq-streak' + (model.streak >= 3 ? ' is-hot' : '')} title="Correct in a row"><small>Streak</small><b>{model.streak}</b></div>
-          <button type="button" className="mq-ringbtn" onClick={() => setLvOpen(o => !o)} aria-label="What the levels mean" aria-expanded={lvOpen}><span className="mq-lv"><small>Level</small><b>{dl(dispG).toFixed(1)}</b></span><Gauge value={dl(dispG)} /></button>
-          {lvOpen && <LevelMenu value={dl(dispG)} onClose={() => setLvOpen(false)} onProgress={() => { setLvOpen(false); setMapOpen(true); }} onStudy={() => { setLvOpen(false); setStudyOpen(true); }} />}
+          <button type="button" className="mq-ringbtn" onClick={() => (lvOpen ? closeOverlays() : setLvOpen(true))} aria-label="What the levels mean" aria-expanded={lvOpen}><span className="mq-lv"><small>Level</small><b>{dl(dispG).toFixed(1)}</b></span><Gauge value={dl(dispG)} /></button>
+          {lvOpen && <LevelMenu value={dl(dispG)} onClose={closeOverlays} onProgress={() => { setLvOpen(false); setMapOpen(true); }} onStudy={() => { setLvOpen(false); setStudyOpen(true); }} />}
         </div>
       </header>
       {installEv && <div className="mq-installbar"><button type="button" className="mq-install" onClick={install}>Install app</button></div>}
@@ -324,13 +351,13 @@ export function App() {
         </div>
       </main>
       {toast && <div className="mq-toast" role="status" key={toast + total}>{toast}</div>}
-      {studyOpen && <StudyList model={model} onClose={() => setStudyOpen(false)} onPractice={(id) => {
+      {studyOpen && <StudyList model={model} onClose={closeOverlays} onPractice={(id) => {
         const sk = SKILLS.find(x => x.id === id);
         if (!sk) return;
-        setStudyOpen(false); setGuide(false); setShowSol(false); setToast(null);
+        closeOverlays(); setGuide(false); setShowSol(false); setToast(null);
         setLive(fresh(model, sk));
       }} />}
-      {mapOpen && <MapView model={model} onClose={() => setMapOpen(false)} onReset={() => { setModel(newModel()); setMapOpen(false); setLive(fresh(newModel())); }} />}
+      {mapOpen && <MapView model={model} onClose={closeOverlays} onReset={() => { setModel(newModel()); closeOverlays(); setLive(fresh(newModel())); }} />}
     </div>
   );
 }

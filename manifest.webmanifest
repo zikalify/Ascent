@@ -1,7 +1,7 @@
 {
   "name": "Ascent",
   "short_name": "Ascent",
-  "description": "adaptive math practice.",
+  "description": "Adaptive maths practice.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

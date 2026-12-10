@@ -8,10 +8,10 @@ const D = (deg: number) => (deg * Math.PI) / 180;
 // ---------- Geometry & measures ----------
 const perim: Skill = {
   id: 'perim', name: 'Perimeter & area', topic: 'Geometry', lo: 2.5, hi: 5, pre: ['mult'],
-  guide: { title: 'Perimeter and area', steps: ['Perimeter is the distance round the outside: add all the sides.', 'Area of a rectangle = length x width. Triangle = half x base x height.', 'For an L-shape, split it into rectangles or subtract a missing corner.', 'Area is in square units, perimeter in plain units.'] },
+  guide: { title: 'Perimeter and area', steps: ['Perimeter is the distance round the outside: add all the sides.', 'Area of a rectangle = length × width. Triangle = half × base × height.', 'For an L-shape, split it into rectangles or subtract a missing corner.', 'Area is in square units, perimeter in plain units.'] },
   gen: (t, r) => {
     if (t < 0.4) { const w = r.i(3, 15), h = r.i(2, 12); const area = r.f() < 0.5; return num(`A rectangle is ${w} cm by ${h} cm. What is its ${area ? 'area' : 'perimeter'}?`, area ? w * h : 2 * (w + h), area ? [`Area = ${w} x ${h} = ${w * h}.`] : [`Perimeter = 2 x (${w} + ${h}) = ${2 * (w + h)}.`], { unit: area ? 'cm²' : 'cm', visual: { k: 'rect', w: `${w} cm`, h: `${h} cm` } }); }
-    if (t < 0.7) { const b = r.i(4, 20), h = r.i(3, 14) * 2 / 2; const B = b % 2 === 0 ? b : b + 1; return num(`A triangle has base ${B} cm and perpendicular height ${h} cm. What is its area?`, (B * h) / 2, [`Area = ½ x base x height.`, `½ x ${B} x ${h} = ${(B * h) / 2} cm².`], { unit: 'cm²' }); }
+    if (t < 0.7) { const b = r.i(4, 20), h = r.i(3, 14) * 2 / 2; const B = b % 2 === 0 ? b : b + 1; return num(`A triangle has base ${B} cm and perpendicular height ${h} cm. What is its area?`, (B * h) / 2, [`Area = ½ × base × height.`, `½ × ${B} × ${h} = ${(B * h) / 2} cm².`], { unit: 'cm²' }); }
     const W = r.i(8, 14), H = r.i(7, 12), w = r.i(2, W - 3), h = r.i(2, H - 3);
     return num(`This L-shape is a ${W} cm by ${H} cm rectangle with a ${w} cm by ${h} cm corner removed. What is its area?`, W * H - w * h, [`Whole rectangle: ${W} x ${H} = ${W * H}.`, `Missing corner: ${w} x ${h} = ${w * h}.`, `Area = ${W * H} - ${w * h} = ${W * H - w * h} cm².`], { unit: 'cm²', visual: { k: 'lshape', W: `${W}`, H: `${H}`, w: `${w}`, h: `${h}` } });
   },
@@ -53,14 +53,14 @@ const trig: Skill = {
   gen: (t, r) => {
     const ang = r.pick([25, 30, 35, 40, 50, 55, 60, 65]), len = r.i(5, 20);
     if (t < 0.5) { const O = R1(len * Math.sin(D(ang))); return num(`Find the side marked x. Give your answer to 1 decimal place.`, O, [`We know the hypotenuse (${len}) and want the opposite side: use sin.`, `sin ${ang}° = x/${len}, so x = ${len} x sin ${ang}°.`, `x = ${fmt(len * Math.sin(D(ang)), 3)} ≈ ${O} cm.`], { unit: 'cm', tol: 0.11, visual: { k: 'rtri', v: 'x', b: '', c: `${len} cm`, ang: `${ang}°` } }); }
-    if (t < 0.8) { const Aj = R1(len * Math.cos(D(ang))); return num(`Find the side marked x (next to the angle). Give your answer to 1 decimal place.`, Aj, [`Hypotenuse is ${len}, want adjacent: use cos.`, `cos ${ang}° = x/${len}, so x = ${len} x cos ${ang}°.`, `x = ${fmt(len * Math.cos(D(ang)), 3)} ≈ ${Aj} cm.`], { unit: 'cm', tol: 0.11, visual: { k: 'rtri', v: '', b: 'x', c: `${len} cm`, ang: `${ang}°` } }); }
+    if (t < 0.8) { const Aj = R1(len * Math.cos(D(ang))); return num(`Find the side marked x (next to the angle). Give your answer to 1 decimal place.`, Aj, [`Hypotenuse is ${len}, want adjacent: use cos.`, `cos ${ang}° = x/${len}, so x = ${len} × cos ${ang}°.`, `x = ${fmt(len * Math.cos(D(ang)), 3)} ≈ ${Aj} cm.`], { unit: 'cm', tol: 0.11, visual: { k: 'rtri', v: '', b: 'x', c: `${len} cm`, ang: `${ang}°` } }); }
     const o = r.i(3, 12), a = r.i(4, 14); const th = (Math.atan(o / a) * 180) / Math.PI;
     return num(`Find the angle x. Give your answer to 1 decimal place.`, R1(th), [`Opposite = ${o}, adjacent = ${a}: use tan.`, `tan x = ${o}/${a} = ${fmt(o / a, 4)}.`, `x = tan⁻¹(${fmt(o / a, 4)}) = ${fmt(th, 3)} ≈ ${R1(th)}°.`], { unit: '°', tol: 0.11, visual: { k: 'rtri', v: `${o} cm`, b: `${a} cm`, c: '', ang: 'x' } });
   },
 };
 const vol: Skill = {
   id: 'vol', name: 'Volume', topic: 'Geometry', lo: 5, hi: 7.5, pre: ['perim', 'circle'],
-  guide: { title: 'Volume of solids', steps: ['Rectangular box: length x width x height.', 'Prism or cylinder: area of the cross-section x length. Cylinder = πr^2h.', 'Make sure all lengths are in the same unit.', 'Volume is in cubic units.'] },
+  guide: { title: 'Volume of solids', steps: ['Rectangular box: length × width × height.', 'Prism or cylinder: area of the cross-section × length. Cylinder = πr^2h.', 'Make sure all lengths are in the same unit.', 'Volume is in cubic units.'] },
   gen: (t, r) => {
     if (t < 0.5) { const l = r.i(3, 15), w = r.i(2, 10), h = r.i(2, 9); return num(`Find the volume of this rectangular box.`, l * w * h, [`Volume = ${l} x ${w} x ${h}.`, `= ${l * w} x ${h} = ${l * w * h} cm³.`], { unit: 'cm³', visual: { k: 'cuboid', l: `${l} cm`, w: `${w} cm`, h: `${h} cm` } }); }
     const rad = r.i(2, 8), h = r.i(4, 15); const v = Math.PI * rad * rad * h;
@@ -123,7 +123,7 @@ const prob: Skill = {
 };
 const counting: Skill = {
   id: 'counting', name: 'Counting arrangements', topic: 'Statistics', lo: 6, hi: 8.5, pre: ['mult', 'prob'],
-  guide: { title: 'Counting outcomes', steps: ['Product rule: multiply the number of choices at each stage.', 'Arranging n different things in a line: n! = n x (n-1) x ... x 1.', 'Choosing r from n where order does not matter: nCr = n! ÷ (r!(n-r)!).'] },
+  guide: { title: 'Counting outcomes', steps: ['Product rule: multiply the number of choices at each stage.', 'Arranging n different things in a line: n! = n × (n-1) × ... × 1.', 'Choosing r from n where order does not matter: nCr = n! ÷ (r!(n-r)!).'] },
   gen: (t, r) => {
     if (t < 0.4) { const a = r.i(2, 5), b = r.i(2, 6), c = r.i(2, 4); return num(`A café ☕ offers ${a} drinks, ${b} snacks and ${c} desserts. How many different meals have one of each?`, a * b * c, [`Multiply the choices: ${a} x ${b} x ${c} = ${a * b * c}.`]); }
     if (t < 0.7) { const n = r.i(4, 7); let f = 1; for (let i = 2; i <= n; i++) f *= i; return num(`In how many different orders can ${n} people stand in a line?`, f, [`${n}! = ${Array.from({ length: n }, (_, i) => n - i).join(' x ')} = ${f}.`]); }
@@ -134,10 +134,10 @@ const counting: Skill = {
 // ---------- Advanced ----------
 const radicals: Skill = {
   id: 'surds', name: 'Radicals', topic: 'Advanced', lo: 7.5, hi: 9, pre: ['powers', 'hcflcm'],
-  guide: { title: 'Simplify radicals', steps: ['Find the largest square number that divides into the number under the root.', 'Split: sqrt(72) = sqrt(36 x 2) = sqrt(36) x sqrt(2) = 6sqrt(2).', 'To add radicals, they need the same root: 3sqrt(2) + 5sqrt(2) = 8sqrt(2).'], tip: 'Type 6sqrt(2) or 6√2.' },
+  guide: { title: 'Simplify radicals', steps: ['Find the largest square number that divides into the number under the root.', 'Split: sqrt(72) = sqrt(36 × 2) = sqrt(36) × sqrt(2) = 6sqrt(2).', 'To add radicals, they need the same root: 3sqrt(2) + 5sqrt(2) = 8sqrt(2).'], tip: 'Type 6sqrt(2) or 6√2.' },
   gen: (t, r) => {
     const s = r.pick([4, 9, 16, 25, 36, 49]), k = r.pick([2, 3, 5, 6, 7]); const root = Math.sqrt(s);
-    if (t < 0.6) return { prompt: `Write sqrt(${s * k}) in the form a sqrt(b), where b is as small as possible.`, kind: 'expr', ans: `${root}sqrt(${k})`, disp: `${root}√${k}`, mustMatch: new RegExp(`sqrt\\(?${k}\\)?$`), mustMsg: 'Simplify fully so the number under the root is as small as it can be.', steps: [`The biggest square dividing ${s * k} is ${s}.`, `sqrt(${s * k}) = sqrt(${s}) x sqrt(${k}) = ${root}sqrt(${k}).`] };
+    if (t < 0.6) return { prompt: `Write sqrt(${s * k}) in the form a sqrt(b), where b is as small as possible.`, kind: 'expr', ans: `${root}sqrt(${k})`, disp: `${root}√${k}`, mustMatch: new RegExp(`sqrt\\(?${k}\\)?$`), mustMsg: 'Simplify fully so the number under the root is as small as it can be.', steps: [`The biggest square dividing ${s * k} is ${s}.`, `sqrt(${s * k}) = sqrt(${s}) × sqrt(${k}) = ${root}sqrt(${k}).`] };
     const a = r.i(2, 6), b = r.i(2, 6); const sub = r.f() < 0.4 && a > b;
     return { prompt: `Simplify ${a}sqrt(${k}) ${sub ? '-' : '+'} ${b}sqrt(${k}).`, kind: 'expr', ans: `${sub ? a - b : a + b}sqrt(${k})`, disp: `${sub ? a - b : a + b}√${k}`, steps: [`Same radical, so combine the numbers in front: ${a} ${sub ? '-' : '+'} ${b} = ${sub ? a - b : a + b}.`, `Answer: ${sub ? a - b : a + b}√${k}.`] };
   },

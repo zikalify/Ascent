@@ -3,19 +3,27 @@ import { useLocalState } from './instinct-shim';
 import { MathText } from './mathtext';
 import { AnswerArea } from './inputs';
 import { VisualView } from './visuals';
-import { Q } from './types';
-import { Model, Pick, SKILLS, TARGET, Verdict, checkAnswer, chooseNext, makeQuestion, makeRng, newModel, pCorrect, record } from './engine';
+import { Q, Skill } from './types';
+import { Model, Pick, SKILLS, TARGET, Verdict, checkAnswer, chooseNext, makeQuestion, makeRng, mulFor, newModel, pCorrect, practicePick, record, withMul } from './engine';
 
-const KIND: Record<string, string> = { new: 'New', easier: 'Easier', foundation: 'Basics', review: 'Review', frontier: '' };
+const KIND: Record<string, string> = { new: 'New', easier: 'Easier', foundation: 'Basics', review: 'Review', practice: 'Practice', frontier: '' };
 const INITIAL: Model = newModel();
 const rnd = () => Math.floor(Math.random() * 2 ** 31);
 
 interface Live { pick: Pick; q: Q; seed: number; phase: 'ask' | 'done'; verdict?: Verdict; correct?: boolean; skipped?: boolean; mc: number | null; input: string; usedGuide: boolean; delta?: number; msg?: string; shake: number; praise: string; pPred: number }
 
-function fresh(model: Model): Live {
-  const seed = rnd();
-  const pick = chooseNext(model, makeRng(seed ^ 0x9e3779b9));
-  const q = makeQuestion(pick, seed);
+const fq = (pick: Pick, q: Q) => `${pick.skill.id}|${q.prompt}`;
+
+function fresh(model: Model, force?: Skill): Live {
+  const seen = new Set(model.rq ?? []);
+  let seed = rnd();
+  let pick = force ? practicePick(model, force, makeRng(seed ^ 0x9e3779b9)) : chooseNext(model, makeRng(seed ^ 0x9e3779b9));
+  let q = makeQuestion(pick, seed);
+  for (let tries = 0; seen.has(fq(pick, q)) && tries < 14; tries++) {
+    seed = rnd();
+    pick = force ? practicePick(model, force, makeRng(seed ^ 0x9e3779b9)) : chooseNext(model, makeRng(seed ^ 0x9e3779b9));
+    q = makeQuestion(pick, seed);
+  }
   q.prompt = q.prompt.replace(/\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]+/gu, '').replace(/\s+([.?,])/g, '$1').replace(/\(\)/g, '');
   const pPred = pCorrect(pick.kind === 'new' ? model.g : (model.skills[pick.skill.id]?.t ?? model.g), pick.level);
   return { pick, q, seed, phase: 'ask', mc: null, input: '', usedGuide: false, shake: 0, praise: '', pPred };
@@ -93,7 +101,7 @@ const BANDS = [
   { name: 'Undergraduate', from: 6.5, to: 8.5, text: 'Linear algebra, analysis, differential equations, number theory, probability.' },
   { name: 'Graduate', from: 8.5, to: 10, text: 'Harder exact-answer problems: Fourier and Laplace transforms, residues, group theory.' },
 ];
-function LevelMenu({ value, onClose, onProgress }: { value: number; onClose: () => void; onProgress: () => void }) {
+function LevelMenu({ value, onClose, onProgress, onStudy }: { value: number; onClose: () => void; onProgress: () => void; onStudy: () => void }) {
   const here = BANDS.findIndex(b => value < b.to) < 0 ? 3 : BANDS.findIndex(b => value < b.to);
   return (
     <>
@@ -113,8 +121,50 @@ function LevelMenu({ value, onClose, onProgress }: { value: number; onClose: () 
           ))}
         </ul>
         <button type="button" className="mq-lvmore" onClick={onProgress}>See progress</button>
+        <button type="button" className="mq-lvmore" onClick={onStudy}>Study list</button>
       </div>
     </>
+  );
+}
+
+type StudyRow = { s: Skill; acc: number };
+function studyRows(model: Model): StudyRow[] {
+  const rr = model.rr ?? [];
+  return SKILLS.filter(s => s.lo <= model.g && model.g <= s.hi)
+    .map(s => {
+      const st = model.skills[s.id];
+      if (!st || st.n === 0) return null;
+      const rec = rr.filter(e => e.i === s.id).map(e => e.o);
+      let acc: number;
+      if (rec.length >= 2) {
+        let wsum = 0, sum = 0;
+        rec.forEach((o, k) => { const w = k + 1; wsum += w; sum += w * o; }); // recent answers count more
+        acc = sum / wsum;
+      } else acc = st.c / st.n;
+      return { s, acc };
+    })
+    .filter((x): x is StudyRow => !!x)
+    .sort((a, b) => a.acc - b.acc)
+    .slice(0, 4);
+}
+
+function StudyList({ model, onClose, onPractice }: { model: Model; onClose: () => void; onPractice: (id: string) => void }) {
+  const rows = studyRows(model);
+  return (
+    <div className="mq-overlay" role="dialog" aria-label="Study list">
+      <div className="mq-sheet">
+        <div className="mq-sheet-head"><h2>Study list</h2><button type="button" className="mq-x" onClick={onClose} aria-label="Close">✕</button></div>
+        <p className="mq-study-intro">The topics you're finding hardest at your current level ({dl(model.g).toFixed(1)}), from your recent answers.</p>
+        {rows.length === 0 && <p className="mq-muted">Answer a few questions at your current level and your study list will appear here.</p>}
+        {rows.map(({ s, acc }) => (
+          <div key={s.id} className="mq-study-card">
+            <div className="mq-study-top"><span>{s.name} <small className="mq-muted">{s.topic}</small></span></div>
+            <div className={`mq-study-tag mq-tag-${acc < 0.4 ? "work" : acc < 0.6 ? "patchy" : "near"}`}>{acc < 0.4 ? "Needs work" : acc < 0.6 ? "Patchy" : "Nearly there"}</div>
+            <div className="mq-study-meta"><button type="button" className="mq-btn mq-primary mq-study-go" onClick={() => onPractice(s.id)}>Practice</button></div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -124,6 +174,7 @@ export function App() {
   const [guide, setGuide] = useState(false);
   const [showSol, setShowSol] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [studyOpen, setStudyOpen] = useState(false);
   const [lvOpen, setLvOpen] = useState(false);
   const [installEv, setInstallEv] = useState<any>(null);
   useEffect(() => {
@@ -153,6 +204,7 @@ export function App() {
       if (!l || l.phase === 'done') return l;
       doneAt.current = Date.now();
       const { next, delta } = record(model, l.pick, correct, l.usedGuide);
+      next.rq = [...(model.rq ?? []).slice(-39), fq(l.pick, l.q)];
       if (saved.ready) setModel(next);
       const praise = correct ? 'Correct' : 'Incorrect';
       if (correct && Math.floor(dl(next.g)) > Math.floor(dl(model.g))) setToast(`Level ${Math.floor(dl(next.g))}`);
@@ -196,7 +248,7 @@ export function App() {
         <div className="mq-top-right">
           <div className={'mq-streak' + (model.streak >= 3 ? ' is-hot' : '')} title="Correct in a row"><small>Streak</small><b>{model.streak}</b></div>
           <button type="button" className="mq-ringbtn" onClick={() => setLvOpen(o => !o)} aria-label="What the levels mean" aria-expanded={lvOpen}><span className="mq-lv"><small>Level</small><b>{dl(dispG).toFixed(1)}</b></span><Gauge value={dl(dispG)} /></button>
-          {lvOpen && <LevelMenu value={dl(dispG)} onClose={() => setLvOpen(false)} onProgress={() => { setLvOpen(false); setMapOpen(true); }} />}
+          {lvOpen && <LevelMenu value={dl(dispG)} onClose={() => setLvOpen(false)} onProgress={() => { setLvOpen(false); setMapOpen(true); }} onStudy={() => { setLvOpen(false); setStudyOpen(true); }} />}
         </div>
       </header>
       {installEv && <div className="mq-installbar"><button type="button" className="mq-install" onClick={install}>Install app</button></div>}
@@ -263,13 +315,19 @@ export function App() {
             <span className="mq-guide-ic">?</span><span><b>Guide</b><small>{pick.skill.guide.title}</small></span><span className="mq-chev" aria-hidden>+</span>
           </button>
           <div className="mq-guide-body"><div>
-            <ol>{pick.skill.guide.steps.map((s, i) => <li key={i}><MathText text={s} /></li>)}</ol>
-            {pick.skill.guide.tip && <p className="mq-tip"><b>Tip:</b> <MathText text={pick.skill.guide.tip} /></p>}
+            <ol>{pick.skill.guide.steps.map((s, i) => <li key={i}><MathText text={withMul(s, mulFor(pick.skill))} /></li>)}</ol>
+            {pick.skill.guide.tip && <p className="mq-tip"><b>Tip:</b> <MathText text={withMul(pick.skill.guide.tip, mulFor(pick.skill))} /></p>}
             {live.usedGuide && !done && <p className="mq-muted">Guide used before answering: counts for less.</p>}
           </div></div>
         </div>
       </main>
       {toast && <div className="mq-toast" role="status" key={toast + total}>{toast}</div>}
+      {studyOpen && <StudyList model={model} onClose={() => setStudyOpen(false)} onPractice={(id) => {
+        const sk = SKILLS.find(x => x.id === id);
+        if (!sk) return;
+        setStudyOpen(false); setGuide(false); setShowSol(false); setToast(null);
+        setLive(fresh(model, sk));
+      }} />}
       {mapOpen && <MapView model={model} onClose={() => setMapOpen(false)} onReset={() => { setModel(newModel()); setMapOpen(false); setLive(fresh(newModel())); }} />}
     </div>
   );

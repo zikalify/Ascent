@@ -121,7 +121,7 @@ const powers: Skill = {
 };
 const stdform: Skill = {
   id: 'stdform', name: 'Scientific notation', topic: 'Number', lo: 5.5, hi: 7.5, pre: ['powers'],
-  guide: { title: 'Scientific notation', steps: ['Scientific notation is a x 10^n with 1 ≤ a < 10.', 'Move the decimal point until you have a number between 1 and 10. Count the moves: that is n.', 'Big numbers have positive n. Numbers below 1 have negative n.'], tip: 'Type it like 3.2 x 10^4 (you can use x or *).' },
+  guide: { title: 'Scientific notation', steps: ['Scientific notation is a × 10^n with 1 ≤ a < 10.', 'Move the decimal point until you have a number between 1 and 10. Count the moves: that is n.', 'Big numbers have positive n. Numbers below 1 have negative n.'], tip: 'Type it like 3.2 x 10^4 (you can use x or *).' },
   gen: (t, r) => {
     const a = Math.round((1 + r.f() * 8.9) * 10) / 10;
     const n = r.pick([-6, -5, -4, -3, 3, 4, 5, 6, 7]);
@@ -161,7 +161,7 @@ const fadd: Skill = {
 };
 const fmul: Skill = {
   id: 'fmul', name: 'Multiplying & dividing fractions', topic: 'Fractions', lo: 4, hi: 6.5, pre: ['fsimp'],
-  guide: { title: 'Multiply or divide fractions', steps: ['Multiply: tops x tops, bottoms x bottoms. Cancel first to keep numbers small.', 'Divide: keep the first fraction, flip the second, then multiply (Keep, Flip, Change).', 'Simplify at the end.'] },
+  guide: { title: 'Multiply or divide fractions', steps: ['Multiply: tops × tops, bottoms × bottoms. Cancel first to keep numbers small.', 'Divide: keep the first fraction, flip the second, then multiply (Keep, Flip, Change).', 'Simplify at the end.'] },
   gen: (t, r) => {
     const d1 = r.i(2, 9), d2 = r.i(2, 9), n1 = r.i(1, d1 - 1), n2 = r.i(1, d2 - 1);
     const div = t > 0.4 && r.f() < 0.55;
@@ -232,7 +232,7 @@ const speed: Skill = {
   gen: (t, r) => {
     const s = r.pick([30, 40, 45, 50, 60, 80]), h = r.pick([1.5, 2, 2.5, 3, 4]); const d = s * h;
     const k = r.i(0, 2);
-    if (k === 0 || t < 0.3) return num(`A car 🚗 travels at ${s} km/h for ${h} hours. How far does it go?`, d, [`Distance = speed x time.`, `${s} x ${h} = ${d} km.`], { unit: 'km' });
+    if (k === 0 || t < 0.3) return num(`A car 🚗 travels at ${s} km/h for ${h} hours. How far does it go?`, d, [`Distance = speed × time.`, `${s} x ${h} = ${d} km.`], { unit: 'km' });
     if (k === 1) return num(`A train 🚆 covers ${d} km in ${h} hours. What is its average speed in km/h?`, s, [`Speed = distance ÷ time.`, `${d} ÷ ${h} = ${s} km/h.`], { unit: 'km/h' });
     const mins = r.pick([20, 30, 45, 90]); const dd = (s * mins) / 60;
     return num(`A cyclist 🚴 rides at ${s} km/h. How far do they go in ${mins} minutes?`, dd, [`Change ${mins} minutes to hours: ${mins} ÷ 60 = ${fmt(mins / 60)}.`, `Distance = ${s} x ${fmt(mins / 60)} = ${fmt(dd)} km.`], { unit: 'km' });

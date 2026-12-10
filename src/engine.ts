@@ -133,7 +133,7 @@ export function checkAnswer(q: Q, raw: string, mcIndex?: number): Verdict {
 
 // ---------------- Adaptive model ----------------
 export interface SkillState { t: number; n: number; c: number; last: number; w: number } // ability, attempts, correct, last-seen index, wrong streak
-export interface Model { g: number; gn: number; idx: number; skills: Record<string, SkillState>; hist: number[]; streak: number; best: number; recent: string[] }
+export interface Model { g: number; gn: number; idx: number; skills: Record<string, SkillState>; hist: number[]; streak: number; best: number; recent: string[]; rq?: string[]; rr?: { i: string; o: number }[] }
 
 export const MAXG = 16;
 export const K = 1.15; // logistic slope
@@ -142,11 +142,11 @@ const sig = (x: number) => 1 / (1 + Math.exp(-x));
 export const pCorrect = (ability: number, level: number) => sig(K * (ability - level));
 
 export function newModel(): Model {
-  return { g: 3, gn: 0, idx: 0, skills: {}, hist: [3], streak: 0, best: 0, recent: [] };
+  return { g: 3, gn: 0, idx: 0, skills: {}, hist: [3], streak: 0, best: 0, recent: [], rq: [], rr: [] };
 }
 const ss = (m: Model, id: string): SkillState => m.skills[id] || { t: m.g, n: 0, c: 0, last: -99, w: 0 };
 
-export interface Pick { skill: Skill; level: number; t: number; reason: string; kind: 'frontier' | 'review' | 'easier' | 'foundation' | 'new' }
+export interface Pick { skill: Skill; level: number; t: number; reason: string; kind: 'frontier' | 'review' | 'easier' | 'foundation' | 'new' | 'practice' }
 
 export function chooseNext(m: Model, r: Rng): Pick {
   const lastId = m.recent[m.recent.length - 1];
@@ -195,7 +195,11 @@ function build(m: Model, s: Skill, kind: Pick['kind'], reason: string, r: Rng, s
   return { skill: s, level, t: Math.max(0, Math.min(1, t)), reason, kind };
 }
 
-export function record(m: Model, pick: Pick, correct: boolean, usedGuide: boolean): { next: Model; delta: number } {
+export function practicePick(m: Model, s: Skill, r: Rng): Pick {
+  return build(m, s, 'practice', `Practice: ${s.name.toLowerCase()}.`, r, 0);
+}
+
+export function record(m: Model, pick: Pick, correct: boolean, usedGuide: boolean): { next: Model; delta: number} {
   const next: Model = JSON.parse(JSON.stringify(m));
   const st = ss(next, pick.skill.id);
   const weight = correct && usedGuide ? 0.6 : 1; // opening the guide first counts for less
@@ -223,19 +227,24 @@ export function record(m: Model, pick: Pick, correct: boolean, usedGuide: boolea
   next.idx += 1;
   next.streak = correct ? next.streak + 1 : 0; next.best = Math.max(next.best, next.streak);
   next.recent = [...next.recent.slice(-5), pick.skill.id];
+  next.rr = [...(next.rr ?? []).slice(-79), { i: pick.skill.id, o: correct ? 1 : 0 }];
   next.hist = [...next.hist.slice(-79), Math.round(next.g * 100) / 100];
   return { next, delta: next.g - gOld };
 }
 
 const M = '\u2212';
-export const tidy = (x: string): string => x
+export const tidy = (x: string, mul = '\u00d7'): string => x
   .replace(/\+ -(?=[\d(a-z])/g, M + ' ')
   .replace(/ - /g, ' ' + M + ' ')
   .replace(/(^|[\s(=,])-(?=[\d(a-z])/g, '$1' + M)
-  .replace(/(\d) x (?=[\d\u2212(-])/g, '$1 \u00d7 ')
+  .replace(/(\d) x (?=[\d\u2212(-])/g, '$1 ' + mul + ' ')
+  .replace(/(?<=[\d)]) x (?=[\d(])/g, ' ' + mul + ' ')
   .replace(/(^|[^\d.\w])1([a-z])\b/g, '$1$2');
-export const tidyQ = (q: Q): Q => ({ ...q, calc: /decimal place|nearest|significant/i.test(q.prompt), prompt: tidy(q.prompt), steps: q.steps.map(tidy), disp: q.kind === 'expr' ? q.disp : tidy(q.disp) });
+// Foundation skills write multiplication as x; from pre-university up it becomes a middle dot.
+export const mulFor = (s: Skill): string => ((s.lo + s.hi) / 2 < 7 ? '\u00d7' : '\u00b7');
+export const withMul = (x: string, mul: string): string => (mul === '\u00d7' ? x : x.replace(/ \u00d7 /g, ' ' + mul + ' ').replace(/(?<=\d)x(?=\d)/g, mul));
+export const tidyQ = (q: Q, mul = '\u00d7'): Q => ({ ...q, calc: /decimal place|nearest|significant/i.test(q.prompt), prompt: withMul(tidy(q.prompt, mul), mul), steps: q.steps.map(x => withMul(tidy(x, mul), mul)), disp: q.kind === 'expr' ? withMul(q.disp, mul) : withMul(tidy(q.disp, mul), mul), note: q.note ? withMul(q.note, mul) : q.note, choices: q.choices?.map(x => withMul(tidy(x, mul), mul)) });
 export function makeQuestion(p: Pick, seed: number): Q {
-  return tidyQ(p.skill.gen(p.t, makeRng(seed)));
+  return tidyQ(p.skill.gen(p.t, makeRng(seed)), mulFor(p.skill));
 }
 export { makeRng };

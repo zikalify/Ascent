@@ -17,3 +17,5 @@ await esbuild.build({
     b.onLoad({ filter: /.*/, namespace: 'shim' }, a => ({ contents: shims[a.path], loader: 'js', resolveDir: '/' }));
   } }],
 });
+await esbuild.build({ entryPoints: ['src/style.css'], bundle: true, minify: true, outfile: 'dist/app.css', loader: { '.css': 'css' }, logLevel: 'info' });
+console.log('Done');

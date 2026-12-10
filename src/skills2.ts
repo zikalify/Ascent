@@ -20,7 +20,7 @@ const subst: Skill = {
     if (t < 0.4) { const c = r.i(1, 9); return num(`Work out ${a}x + ${c} when x = ${b}.`, a * b + c, [`Replace x with ${b}: ${a} x ${b} + ${c}.`, `${a * b} + ${c} = ${a * b + c}.`]); }
     if (t < 0.75) { const x = r.i(-5, -2), c = r.i(1, 9); return num(`Work out ${a}x^2 - ${c} when x = ${x}.`, a * x * x - c, [`Replace x with (${x}): ${a} x (${x})^2 - ${c}.`, `(${x})^2 = ${x * x}, so ${a} x ${x * x} - ${c} = ${a * x * x - c}.`]); }
     const x = r.i(-4, 4), y = r.i(-4, 5), c = r.i(2, 5);
-    return num(`Work out ${c}x^2 - ${a}xy + y when x = ${x} and y = ${y}.`, c * x * x - a * x * y + y, [`Substitute: ${c} x (${x})^2 - ${a} x (${x}) x (${y}) + (${y}).`, `${c * x * x} - (${a * x * y}) + (${y}) = ${c * x * x - a * x * y + y}.`]);
+    return num(`Work out ${c}x^2 - ${a}xy + y when x = ${x} and y = ${y}.`, c * x * x - a * x * y + y, [`Substitute: ${c} × (${x})^2 - ${a} × (${x}) × (${y}) + (${y}).`, `${c * x * x} - (${a * x * y}) + (${y}) = ${c * x * x - a * x * y + y}.`]);
   },
 };
 const simplify: Skill = {
@@ -40,9 +40,9 @@ const expand: Skill = {
   gen: (t, r) => {
     if (t < 0.4) { const a = r.i(2, 9), b = r.i(2, 9), c = r.i(-8, 8) || 4; return { prompt: `Expand ${a}(${b}x ${c < 0 ? '-' : '+'} ${Math.abs(c)}).`, kind: 'expr', ans: poly([[a * b, 'x'], [a * c, '']]), disp: poly([[a * b, 'x'], [a * c, '']]), steps: [`${a} x ${b}x = ${a * b}x.`, `${a} x ${c < 0 ? '(' + c + ')' : c} = ${a * c}.`, `Answer: ${poly([[a * b, 'x'], [a * c, '']])}.`] }; }
     const p = r.i(-7, 7) || 2, q = r.i(-7, 7) || 3;
-    if (t < 0.75) return { prompt: `Expand and simplify (x ${p < 0 ? '-' : '+'} ${Math.abs(p)})(x ${q < 0 ? '-' : '+'} ${Math.abs(q)}).`, kind: 'expr', ans: poly([[1, 'x^2'], [p + q, 'x'], [p * q, '']]), disp: poly([[1, 'x^2'], [p + q, 'x'], [p * q, '']]), steps: [`x x x = x^2. x x ${q} and ${p} x x give ${q}x and ${p}x.`, `${p} x ${q} = ${p * q}.`, `Collect: ${poly([[1, 'x^2'], [p + q, 'x'], [p * q, '']])}.`] };
+    if (t < 0.75) return { prompt: `Expand and simplify (x ${p < 0 ? '-' : '+'} ${Math.abs(p)})(x ${q < 0 ? '-' : '+'} ${Math.abs(q)}).`, kind: 'expr', ans: poly([[1, 'x^2'], [p + q, 'x'], [p * q, '']]), disp: poly([[1, 'x^2'], [p + q, 'x'], [p * q, '']]), steps: [`x × x = x^2. x × ${q} = ${q}x and ${p} × x = ${p}x.`, `${p} × ${q} = ${p * q}.`, `Collect: ${poly([[1, 'x^2'], [p + q, 'x'], [p * q, '']])}.`] };
     const a = r.i(2, 4), b = r.i(1, 5);
-    return { prompt: `Expand and simplify (${a}x ${p < 0 ? '-' : '+'} ${Math.abs(p)})(x ${q < 0 ? '-' : '+'} ${b}).`, kind: 'expr', ans: poly([[a, 'x^2'], [a * b + p, 'x'], [p * b, '']]), disp: poly([[a, 'x^2'], [a * b + p, 'x'], [p * b, '']]), steps: [`${a}x x x = ${a}x^2. ${a}x x ${b} = ${a * b}x. ${p} x x = ${p}x. ${p} x ${b} = ${p * b}.`, `Collect x terms: ${a * b}x + (${p})x = ${a * b + p}x.`, `Answer: ${poly([[a, 'x^2'], [a * b + p, 'x'], [p * b, '']])}.`] };
+    return { prompt: `Expand and simplify (${a}x ${p < 0 ? '-' : '+'} ${Math.abs(p)})(x ${q < 0 ? '-' : '+'} ${b}).`, kind: 'expr', ans: poly([[a, 'x^2'], [a * b + p, 'x'], [p * b, '']]), disp: poly([[a, 'x^2'], [a * b + p, 'x'], [p * b, '']]), steps: [`${a}x × x = ${a}x^2. ${a}x × ${b} = ${a * b}x. ${p} × x = ${p}x. ${p} × ${b} = ${p * b}.`, `Collect x terms: ${a * b}x + (${p})x = ${a * b + p}x.`, `Answer: ${poly([[a, 'x^2'], [a * b + p, 'x'], [p * b, '']])}.`] };
   },
 };
 const linear: Skill = {
@@ -61,7 +61,7 @@ const linear: Skill = {
 };
 const factor: Skill = {
   id: 'factorise', name: 'Factoring', topic: 'Algebra', lo: 6, hi: 8.5, pre: ['expand'],
-  guide: { title: 'Factor an expression', steps: ['First take out any common factor.', 'x^2 + bx + c: find two numbers that multiply to c and add to b.', 'Difference of two squares: x^2 - a^2 = (x - a)(x + a).', 'For ax^2 + bx + c, multiply a x c, find the pair that adds to b, split the middle term, factor in pairs.', 'Always expand your answer to check.'], tip: 'Type parentheses, e.g. (x+2)(x+3).' },
+  guide: { title: 'Factor an expression', steps: ['First take out any common factor.', 'x^2 + bx + c: find two numbers that multiply to c and add to b.', 'Difference of two squares: x^2 - a^2 = (x - a)(x + a).', 'For ax^2 + bx + c, multiply a × c, find the pair that adds to b, split the middle term, factor in pairs.', 'Always expand your answer to check.'], tip: 'Type parentheses, e.g. (x+2)(x+3).' },
   gen: (t, r) => {
     const mustMatch = /\(/; const mustMsg = 'Write it with parentheses, fully factored.';
     if (t < 0.25) { let b = r.i(2, 9), c = r.i(2, 9); while (gcd(b, c) !== 1) { b = r.i(2, 9); c = r.i(2, 9); } const g = r.i(2, 6); return { prompt: `Factor fully ${poly([[g * b, 'x'], [g * c, '']])}.`, kind: 'expr', ans: `${g}(${b}x+${c})`, disp: `${g}(${poly([[b, 'x'], [c, '']])})`, mustMatch, mustMsg, steps: [`Both terms divide by ${g}.`, `${g * b}x ÷ ${g} = ${b}x and ${g * c} ÷ ${g} = ${c}.`, `Answer: ${g}(${poly([[b, 'x'], [c, '']])}).`] }; }
@@ -69,7 +69,7 @@ const factor: Skill = {
     if (t < 0.8) { const a = r.i(2, 12); return { prompt: `Factor x^2 - ${a * a}.`, kind: 'expr', ans: `(x-${a})(x+${a})`, disp: `(x - ${a})(x + ${a})`, mustMatch, mustMsg, steps: [`This is a difference of two squares: x^2 - ${a}^2.`, `It factors to (x - ${a})(x + ${a}).`] }; }
     const a = r.pick([2, 3]), p = r.i(1, 5), q = r.i(1, 5) * (r.f() < 0.5 ? -1 : 1); // (ax+p)(x+q)
     const A = a, B = a * q + p, C = p * q;
-    return { prompt: `Factor ${poly([[A, 'x^2'], [B, 'x'], [C, '']])}.`, kind: 'expr', ans: `(${a}x+${p})(x+${q})`, disp: `(${a}x + ${p})(x ${q < 0 ? '-' : '+'} ${Math.abs(q)})`, mustMatch, mustMsg, steps: [`Multiply a x c: ${A} x ${C} = ${A * C}. Find two numbers that multiply to ${A * C} and add to ${B}.`, `They are ${a * q} and ${p}. Split the middle: ${poly([[A, 'x^2'], [a * q, 'x'], [p, 'x'], [C, '']])}.`, `Factor in pairs: ${a}x(x ${q < 0 ? '-' : '+'} ${Math.abs(q)}) + ${p}(x ${q < 0 ? '-' : '+'} ${Math.abs(q)}) = (${a}x + ${p})(x ${q < 0 ? '-' : '+'} ${Math.abs(q)}).`] };
+    return { prompt: `Factor ${poly([[A, 'x^2'], [B, 'x'], [C, '']])}.`, kind: 'expr', ans: `(${a}x+${p})(x+${q})`, disp: `(${a}x + ${p})(x ${q < 0 ? '-' : '+'} ${Math.abs(q)})`, mustMatch, mustMsg, steps: [`Multiply a × c: ${A} × ${C} = ${A * C}. Find two numbers that multiply to ${A * C} and add to ${B}.`, `They are ${a * q} and ${p}. Split the middle: ${poly([[A, 'x^2'], [a * q, 'x'], [p, 'x'], [C, '']])}.`, `Factor in pairs: ${a}x(x ${q < 0 ? '-' : '+'} ${Math.abs(q)}) + ${p}(x ${q < 0 ? '-' : '+'} ${Math.abs(q)}) = (${a}x + ${p})(x ${q < 0 ? '-' : '+'} ${Math.abs(q)}).`] };
   },
 };
 const quad: Skill = {
@@ -97,9 +97,21 @@ const rearr: Skill = {
   id: 'rearr', name: 'Changing the subject', topic: 'Algebra', lo: 6, hi: 8, pre: ['linear'],
   guide: { title: 'Change the subject of a formula', steps: ['Treat it like solving an equation: the letter you want ends up alone.', 'Undo operations in reverse order: first + and -, then x and ÷, then powers or roots.', 'Do the same thing to both sides each time.'], tip: 'Type like (v-u)/t.' },
   gen: (t, r) => {
-    if (t < 0.4) return { prompt: 'Make a the subject of v = u + at.', kind: 'expr', ans: '(v-u)/t', disp: '(v - u)/t', steps: ['Subtract u from both sides: v - u = at.', 'Divide both sides by t: a = (v - u)/t.'] };
-    if (t < 0.75) { const k = r.i(2, 9); return { prompt: `Make x the subject of y = ${k}x + c.`, kind: 'expr', ans: `(y-c)/${k}`, disp: `(y - c)/${k}`, steps: [`Subtract c: y - c = ${k}x.`, `Divide by ${k}: x = (y - c)/${k}.`] }; }
-    return { prompt: 'Make r the subject of A = πr^2 (r positive).', kind: 'expr', ans: 'sqrt(a/pi)', disp: 'sqrt(A/π)', steps: ['Divide by π: A/π = r^2.', 'Square root both sides: r = sqrt(A/π).'], note: 'Use sqrt( ) and π or pi' };
+    const LETS = 'abcdfghkmnpqrstuvwxy'.split('');
+    if (t < 0.4) {
+      const [S, R, A, M] = r.shuffle(LETS);
+      return { prompt: `Make ${S} the subject of ${R} = ${A} + ${S}${M}.`, kind: 'expr', ans: `(${R}-${A})/${M}`, disp: `(${R} - ${A})/${M}`, steps: [`Subtract ${A} from both sides: ${R} - ${A} = ${S}${M}.`, `Divide both sides by ${M}: ${S} = (${R} - ${A})/${M}.`] };
+    }
+    if (t < 0.75) {
+      const k = r.i(2, 9); const [S, R, A] = r.shuffle(LETS);
+      return { prompt: `Make ${S} the subject of ${R} = ${k}${S} + ${A}.`, kind: 'expr', ans: `(${R}-${A})/${k}`, disp: `(${R} - ${A})/${k}`, steps: [`Subtract ${A}: ${R} - ${A} = ${k}${S}.`, `Divide by ${k}: ${S} = (${R} - ${A})/${k}.`] };
+    }
+    const note = 'Use sqrt( ) and π or pi';
+    const [S, R, B] = r.shuffle(LETS);
+    const variant = r.i(1, 3);
+    if (variant === 1) return { prompt: `Make ${S} the subject of ${R} = π${S}^2 (${S} positive).`, kind: 'expr', ans: `sqrt(${R}/pi)`, disp: `sqrt(${R}/π)`, steps: [`Divide by π: ${R}/π = ${S}^2.`, `Square root both sides: ${S} = sqrt(${R}/π).`], note };
+    if (variant === 2) { const k = r.i(2, 9); return { prompt: `Make ${S} the subject of ${R} = ${k}π${S}^2 (${S} positive).`, kind: 'expr', ans: `sqrt(${R}/(${k}pi))`, disp: `sqrt(${R}/(${k}π))`, steps: [`Divide by ${k}π: ${R}/(${k}π) = ${S}^2.`, `Square root both sides: ${S} = sqrt(${R}/(${k}π)).`], note }; }
+    return { prompt: `Make ${S} the subject of ${R} = π${S}^2${B} (${S} positive).`, kind: 'expr', ans: `sqrt(${R}/(pi${B}))`, disp: `sqrt(${R}/(π${B}))`, steps: [`Divide by π${B}: ${R}/(π${B}) = ${S}^2.`, `Square root both sides: ${S} = sqrt(${R}/(π${B})).`], note };
   },
 };
 const ineq: Skill = {

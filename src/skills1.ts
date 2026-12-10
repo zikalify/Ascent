@@ -210,13 +210,18 @@ const perc: Skill = {
 };
 const fdp: Skill = {
   id: 'fdp', name: 'Fractions, decimals & percentages', topic: 'Percentages', lo: 2.5, hi: 4.5, pre: ['fsimp', 'divi'],
-  guide: { title: 'Convert between fractions, decimals and percentages', steps: ['Fractions, decimals and percentages are three ways of writing the same amount. @(1|2), 0.5 and 50% are all the same thing.', 'Fraction to decimal: divide the top by the bottom. @(3|4) = 3 ÷ 4 = 0.75.', 'Decimal to percentage: multiply by 100 (slide the point two places right). 0.75 = 75%.', 'Example: write @(3|4) as a percentage. 3 ÷ 4 = 0.75, then 0.75 × 100 = 75%.', 'Backwards, percentage to decimal: divide by 100. 75% = 0.75.', 'Percentage to fraction: put it over 100 and simplify. 75% = @(75|100) = @(3|4).'] },
+  guide: {"title": "Convert between fractions, decimals and percentages", "steps": ["Percent means out of 100. The bottom number of a fraction tells you how many equal parts make the whole. The top tells you how many of those parts you have. Find the percent for one part, then take as many parts as the top number says.", "Halve for halves, quarters and eighths. Half of 100% is 50%; half of 50% is 25%; half of 25% is 12.5% (half of 24 is 12 and half of 1 is 0.5). So 3 eighths are 12.5% + 12.5% + 12.5% = 37.5%.", "Tenths are 10% each. A fifth is two tenths, so it's 20%. A twentieth is half a tenth, so it's 5%. Three fifths are 20% + 20% + 20% = 60%.", "Four lots of 25 make 100. So one twenty-fifth is 4%, and 11 twenty-fifths are 11 × 4% = 44%.", "To write a percent as a decimal, think in parts out of 100. The second place after the dot counts hundredths: 7% is 7 hundredths, or 0.07. If you have 37.5 out of 100, multiply both numbers by 10: that's 375 out of 1,000, or 0.375."]},
   gen: (t, r) => {
     setCur(r);
     const f = r.pick([[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [1, 8], [3, 8], [7, 10], [9, 20], [11, 25], [7, 20]]);
     const [n, d] = f; const dec = n / d;
-    if (t < 0.5) return num(`Write ${fr(n, d)} as a percentage.`, dec * 100, [`${n} ÷ ${d} = ${fmt(dec)}.`, `x 100 gives ${fmt(dec * 100)}%.`], { unit: '%' });
-    return num(`Write ${fmt(dec * 100)}% as a decimal.`, dec, [`Divide the percentage by 100.`, `${fmt(dec * 100)} ÷ 100 = ${fmt(dec)}.`]);
+    if (t < 0.5) {
+      const from: Record<number, string> = {"2": "There are two equal parts. Half of 100% is 50%, so one part is 50%.", "4": "Half of 100% is 50%. Half of 50% is 25%, so one quarter is 25%.", "5": "Ten equal parts are 10% each. One fifth is two of those parts: 10% + 10% = 20%.", "8": "Half of 100% is 50%, half of 50% is 25%, and half of 25% is 12.5%. To halve 25, halve 24 to get 12 and halve 1 to get 0.5.", "10": "Ten equal parts make 100%, so each tenth is 10%.", "20": "One tenth is 10%. One twentieth is half a tenth, so it is 5%.", "25": "Four lots of 25 make 100, so each twenty-fifth is 4 out of 100, or 4%."};
+      return num(`Write ${fr(n, d)} as a percentage.`, dec * 100, [from[d], `Take ${n} ${n === 1 ? 'part' : 'parts'}: ${n} × ${fmt(100 / d)}% = ${fmt(dec * 100)}%.`], { unit: '%' });
+    }
+    return num(`Write ${fmt(dec * 100)}% as a decimal.`, dec, Number.isInteger(dec * 100)
+      ? [`${fmt(dec * 100)}% means ${fmt(dec * 100)} out of 100.`, `Write that as hundredths (the second place after the dot): ${fmt(dec * 100)} hundredths = ${fmt(dec)}.`]
+      : [`${fmt(dec * 100)}% means ${fmt(dec * 100)} out of 100.`, `Multiply the top and bottom by 10 to get ${Math.round(dec * 1000)} out of 1,000. That's ${Math.round(dec * 1000)} thousandths, or ${fmt(dec)}.`]);
   },
 };
 const pchg: Skill = {

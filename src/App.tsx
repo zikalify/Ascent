@@ -4,7 +4,7 @@ import { MathText } from './mathtext';
 import { AnswerArea } from './inputs';
 import { VisualView } from './visuals';
 import { Q, Skill } from './types';
-import { Model, Pick, SKILLS, TARGET, Verdict, checkAnswer, chooseNext, makeQuestion, makeRng, mulForLevel, newModel, pCorrect, practicePick, record, withMul } from './engine';
+import { Model, Pick, SKILLS, TARGET, Verdict, checkAnswer, chooseNext, makeQuestion, makeRng, mulForLevel, newModel, pCorrect, practicePick, record, skillAvailable, withMul } from './engine';
 
 const KIND: Record<string, string> = { new: 'New', easier: 'Easier', foundation: 'Basics', review: 'Review', practice: 'Practice', frontier: '' };
 const INITIAL: Model = newModel();
@@ -132,7 +132,7 @@ function LevelMenu({ value, onClose, onProgress, onStudy }: { value: number; onC
 type StudyRow = { s: Skill; acc: number };
 function studyRows(model: Model): StudyRow[] {
   const rr = model.rr ?? [];
-  return SKILLS.filter(s => s.lo <= model.g && model.g <= s.hi)
+  return SKILLS.filter(s => s.lo <= model.g && model.g <= s.hi && skillAvailable(model, s))
     .map(s => {
       const st = model.skills[s.id];
       if (!st || st.n === 0) return null;
@@ -353,7 +353,7 @@ export function App() {
       {toast && <div className="mq-toast" role="status" key={toast + total}>{toast}</div>}
       {studyOpen && <StudyList model={model} onClose={closeOverlays} onPractice={(id) => {
         const sk = SKILLS.find(x => x.id === id);
-        if (!sk) return;
+        if (!sk || !skillAvailable(model, sk)) return;
         closeOverlays(); setGuide(false); setShowSol(false); setToast(null);
         setLive(fresh(model, sk));
       }} />}

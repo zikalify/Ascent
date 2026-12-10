@@ -7,7 +7,7 @@ const GRID = { xr: [-6, 6] as [number, number], yr: [-6, 6] as [number, number] 
 
 const plotpts: Skill = {
   id: 'plotpts', name: 'Plot points', topic: 'Graphs', lo: 2.5, hi: 4.5, pre: ['negs'],
-  guide: { title: 'Plot points on the grid', steps: ['Every point is written (x, y): the first number is how far across, the second how far up. (3, 2) means 3 right and 2 up from the centre (the origin).', 'Negative numbers go the other way: (-3, 2) is 3 left and 2 up, and (3, -2) is 3 right and 2 down.', 'Example: plot (4, -1). Start at the centre, go 4 right, then 1 down. Tap that square of the grid to place the point.', 'Place every point the question lists. Drag a point to move it, and tap a placed point to remove it.'], tip: 'Negative x goes left, negative y goes down.' },
+  guide: {"title": "Plot points on the grid", "steps": ["Start where the two numbered lines cross. That's zero across and zero up.", "A point like (3, 2) gives you two directions. The first number tells you how far to go across. The second tells you how far to go up or down.", "For (3, 2), go 3 squares right, then 2 squares up. Tap where the grid lines meet to put a dot there.", "A minus sign sends you the other way. For (−3, −2), go 3 left, then 2 down. Zero means don't move in that direction.", "Put a dot at each point the question lists. Drag a dot to move it, or tap it again to remove it."]},
   gen: (t, r) => {
     const n = t < 0.5 ? 2 : 3; const pts: number[][] = [];
     while (pts.length < n) { const p = [r.i(-5, 5), r.i(-5, 5)]; if (!pts.some(q => q[0] === p[0] && q[1] === p[1])) pts.push(p); }
@@ -15,8 +15,8 @@ const plotpts: Skill = {
   },
 };
 const plotline: Skill = {
-  id: 'plotline', name: 'Plot a straight line', topic: 'Graphs', lo: 4, hi: 6.5, pre: ['gradient', 'plotpts'],
-  guide: { title: 'Draw a straight line', steps: ['The equation y = mx + c describes a straight line: c is where it crosses the vertical axis, and m is the slope (how far up it goes for each step right).', 'Example: draw y = 2x + 1. Put x = 0 in: y = 1, so the line passes through (0, 1). Place a point there.', 'Put x = 1 in: y = 3, so the line also passes through (1, 3). Place a second point there and the line is drawn through them.', 'Any two points on the line will do; these two are just the easiest to work out.', 'A negative slope goes down as you move right: y = -x + 1 passes through (0, 1) and (1, 0).'], tip: 'Check with a third x value if you are unsure: its point must sit on the drawn line.' },
+  id: 'plotline', name: 'Plot a straight line', topic: 'Graphs', lo: 4, hi: 6.5, pre: ['plotpts', 'subst'],
+  guide: {"title": "Draw a straight line", "steps": ["Think of y = 2x + 1 as a machine. x is the number you put in; y is the number you get out. 2x means 2 times the number you put in. The two numbered lines on the grid cross at zero.", "Try putting in 0. Two times 0 is 0; 0 plus 1 is 1. From where the lines cross, use the number you put in to go across (0 squares) and the answer to go up (1 square). Tap that spot for the first dot.", "Try 1. Two times 1 is 2; 2 plus 1 is 3. Start from the crossing again. Go 1 square right and 3 squares up. Tap there for the second dot.", "The app draws the line through your two dots. If the answer from the machine has a minus sign, go down instead of up."]},
   gen: (t, r) => {
     const m = t < 0.4 ? r.pick([1, 2, -1, -2, 3]) : r.pick([1, 2, -1, -2, 3, -3, 0]), c = r.i(-3, 3);
     return { prompt: `Draw the line ${lineEq(m, c)}.`, kind: 'plot', plot: { mode: 'line', ...GRID }, ans: { m, c }, disp: `the line through (0, ${iS(c)}) and (1, ${iS(m + c)})`, steps: [`When x = 0, y = ${iS(c)}. Plot (0, ${iS(c)}).`, `When x = 1, y = ${iS(m + c)}. Plot (1, ${iS(m + c)}).`, 'Place those two points. The line is drawn through them.'] };

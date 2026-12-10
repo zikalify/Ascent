@@ -148,13 +148,20 @@ const ss = (m: Model, id: string): SkillState => m.skills[id] || { t: m.g, n: 0,
 
 export interface Pick { skill: Skill; level: number; t: number; reason: string; kind: 'frontier' | 'review' | 'easier' | 'foundation' | 'new' | 'practice' }
 
+// A separate progression gate keeps the entry question at its current difficulty.
+// Internal 6.1 displays as 3.4. Use existing pass counts for every save.
+export function skillAvailable(m: Model, s: Skill): boolean {
+  if (s.id !== 'plotline') return true;
+  return m.g >= 6.1 && s.pre.every(id => ss(m, id).n > 0 && ss(m, id).c > 0);
+}
+
 export function chooseNext(m: Model, r: Rng): Pick {
   const lastId = m.recent[m.recent.length - 1];
   const prevWrong = lastId ? ss(m, lastId).w : 0;
   // 1. After repeated misses, step back to a weaker building block (diagnose), or ease off.
-  if (lastId && prevWrong >= 2) {
+  if (lastId && prevWrong >= 2 && skillAvailable(m, SKILL_BY_ID[lastId])) {
     const sk = SKILL_BY_ID[lastId];
-    const pre = sk.pre.map(id => SKILL_BY_ID[id]).filter(Boolean).sort((a, b) => ss(m, a.id).t - ss(m, b.id).t);
+    const pre = sk.pre.map(id => SKILL_BY_ID[id]).filter(s => s && skillAvailable(m, s)).sort((a, b) => ss(m, a.id).t - ss(m, b.id).t);
     if (pre.length && r.f() < 0.75) {
       const p = pre[0];
       return build(m, p, 'foundation', `You've missed a couple of ${sk.name.toLowerCase()} questions, so let's check a building block: ${p.name.toLowerCase()}.`, r, -0.2);
@@ -162,7 +169,7 @@ export function chooseNext(m: Model, r: Rng): Pick {
     return build(m, sk, 'easier', `Let's take ${sk.name.toLowerCase()} down a notch and rebuild from there.`, r, -0.9);
   }
   // 2. Score every unlocked skill.
-  const cands = SKILLS.filter(s => s.lo <= m.g + 0.9 && s.id !== lastId);
+  const cands = SKILLS.filter(s => s.lo <= m.g + 0.9 && s.id !== lastId && skillAvailable(m, s));
   const scored = cands.map(s => {
     const st = ss(m, s.id);
     const unc = 1 / (1 + st.n * 0.45); // how little we know about this skill

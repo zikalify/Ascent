@@ -15,7 +15,7 @@ const CALC: Key[] = [K('@(a|b)', '/'), K('x^2', 'Â²'), K('x^n', '^()', 1), K('âˆ
 export const modeFor = (q: Q): 'decimal' | undefined => (['num', 'frac', 'sf', 'set', 'list'].includes(q.kind) && !q.pad && !q.useE ? 'decimal' : undefined);
 export function keysFor(q: Q): Key[] {
   let keys: Key[] = (BASE[q.kind] || []).slice();
-  if (q.kind === 'num' && !/%|percent|probab/i.test(q.prompt)) keys = keys.filter(k => k.label !== '%');
+  if (q.kind === 'num' && (q.unit === '%' || !/%|percent|probab/i.test(q.prompt))) keys = keys.filter(k => k.label !== '%');
   if (q.kind === 'expr') {
     const re = /(?<![a-z])[a-z](?![a-z])/g;
     const fromAns = typeof q.ans === 'string' ? ((q.ans.replace(/sqrt|pi/g, '').match(re)) || []) : [];

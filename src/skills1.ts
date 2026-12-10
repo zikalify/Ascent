@@ -235,7 +235,7 @@ const pchg: Skill = {
       const up = r.f() < 0.5;
       const change = (base * p) / 100;
       const ans = up ? base + change : base - change;
-      return num(`A jacket costs ${money(base)}. In a sale ${up ? 'the price rises' : 'it is reduced'} by ${p}%. What is the new price?`, ans, [...pctSteps(p, base), `${up ? 'Add it on' : 'Take it off'}: ${fmt(base)} ${up ? '+' : '-'} ${fmt(change)} = ${fmt(ans)}.`], { unit: CUR });
+      return num(`A jacket costs ${money(base)}. ${up ? 'The shop raises the price' : 'In a sale, the price drops'} by ${p}%. What is the new price?`, ans, [...pctSteps(p, base), `${up ? 'Add it on' : 'Take it off'}: ${fmt(base)} ${up ? '+' : '-'} ${fmt(change)} = ${fmt(ans)}.`], { unit: CUR });
     }
     if (t < 0.75) {
       // fraction trick stays clean: the original is a multiple of 100/gcd(100-p, 100), so the discounted price splits exactly

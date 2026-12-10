@@ -216,6 +216,3 @@ body { background: #f2eee3; }
 .mq-tag-near { color: var(--muted); }
 .mq-study-meta { display: flex; justify-content: flex-end; }
 .mq-study-go { padding: 4px 14px; font-size: 14px; }
-
-/* Pass and catch-up chips must wrap on narrow screens. */
-.mq-meta.mq-meta2 { flex-wrap: wrap; }

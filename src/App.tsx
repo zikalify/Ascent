@@ -4,13 +4,13 @@ import { MathText } from './mathtext';
 import { AnswerArea } from './inputs';
 import { VisualView } from './visuals';
 import { Q, Skill } from './types';
-import { Model, Pick, SKILLS, TARGET, Verdict, checkAnswer, chooseNext, makeQuestion, makeRng, mulForLevel, newModel, pCorrect, practicePick, record, skillAvailable, withMul, evidence, hasPass, missingPrereqs, passCount, questionIdentity, REQUIRED_CORRECT, activeCatchUp } from './engine';
+import { Model, Pick, SKILLS, TARGET, Verdict, checkAnswer, chooseNext, makeQuestion, makeRng, mulForLevel, newModel, pCorrect, practicePick, record, skillAvailable, withMul } from './engine';
 
 const KIND: Record<string, string> = { new: 'New', easier: 'Easier', foundation: 'Basics', review: 'Review', practice: 'Practice', frontier: '' };
 const INITIAL: Model = newModel();
 const rnd = () => Math.floor(Math.random() * 2 ** 31);
 
-interface Live { pick: Pick; q: Q; passQuestion: Q; seed: number; phase: 'ask' | 'done'; verdict?: Verdict; correct?: boolean; skipped?: boolean; mc: number | null; input: string; usedGuide: boolean; delta?: number; msg?: string; shake: number; praise: string; pPred: number }
+interface Live { pick: Pick; q: Q; seed: number; phase: 'ask' | 'done'; verdict?: Verdict; correct?: boolean; skipped?: boolean; mc: number | null; input: string; usedGuide: boolean; delta?: number; msg?: string; shake: number; praise: string; pPred: number }
 
 const fq = (pick: Pick, q: Q) => `${pick.skill.id}|${q.prompt}`;
 // Answer feedback shows the unit too: currency symbols prefix, other units suffix.
@@ -21,15 +21,14 @@ function fresh(model: Model, force?: Skill): Live {
   let seed = rnd();
   let pick = force ? practicePick(model, force, makeRng(seed ^ 0x9e3779b9)) : chooseNext(model, makeRng(seed ^ 0x9e3779b9));
   let q = makeQuestion(pick, seed);
-  for (let tries = 0; (seen.has(fq(pick, q)) || (!hasPass(model,pick.skill.id) && evidence(model,pick.skill.id).includes(questionIdentity(q)))) && tries < 14; tries++) {
+  for (let tries = 0; seen.has(fq(pick, q)) && tries < 14; tries++) {
     seed = rnd();
     pick = force ? practicePick(model, force, makeRng(seed ^ 0x9e3779b9)) : chooseNext(model, makeRng(seed ^ 0x9e3779b9));
     q = makeQuestion(pick, seed);
   }
-  const passQuestion = q;
-  q = { ...q, prompt: q.prompt.replace(/\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]+/gu, '').replace(/\s+([.?,])/g, '$1').replace(/\(\)/g, '') };
+  q.prompt = q.prompt.replace(/\s*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]+/gu, '').replace(/\s+([.?,])/g, '$1').replace(/\(\)/g, '');
   const pPred = pCorrect(pick.kind === 'new' ? model.g : (model.skills[pick.skill.id]?.t ?? model.g), pick.level);
-  return { pick, q, passQuestion, seed, phase: 'ask', mc: null, input: '', usedGuide: false, shake: 0, praise: '', pPred };
+  return { pick, q, seed, phase: 'ask', mc: null, input: '', usedGuide: false, shake: 0, praise: '', pPred };
 }
 
 
@@ -72,8 +71,6 @@ function MapView({ model, onClose, onReset }: { model: Model; onClose: () => voi
           <div><b>{model.best}</b><span>best streak</span></div>
         </div>
         <Spark data={model.hist} />
-        {activeCatchUp(model) && <p className="mq-muted">Catch-up keeps your level steady until you pass {activeCatchUp(model)!.name}. New answers still go in your history.</p>}
-        <p className="mq-muted">Five different correct answers in normal play, without opening the guide, pass a skill. Previous totals are kept, but don't say whether the guide was used.</p>
         {topics.map(([topic, list]) => (
           <section key={topic} className="mq-topic">
             <h3>{topic}</h3>
@@ -82,9 +79,7 @@ function MapView({ model, onClose, onReset }: { model: Model; onClose: () => voi
               const seen = !!st && st.n > 0;
               return (
                 <div key={s.id} className={'mq-skill' + (seen ? '' : ' is-new')}>
-                  <div className="mq-skill-top"><span>{s.name} <small className="mq-muted">{tier(s)}</small></span><span className="mq-muted">{hasPass(model,s.id) ? 'Passed' : !skillAvailable(model,s) ? 'Locked' : `${passCount(model,s.id)}/${REQUIRED_CORRECT} to pass`}</span></div>
-                  {missingPrereqs(model,s).length > 0 && <small className="mq-muted">Pass first: {missingPrereqs(model,s).map(p=>p.name).join(', ')}</small>}
-                  {seen && <small className="mq-muted">{st.c}/{st.n} right overall</small>}
+                  <div className="mq-skill-top"><span>{s.name} <small className="mq-muted">{tier(s)}</small></span><span className="mq-muted">{seen ? `${st.c}/${st.n} right` : !skillAvailable(model, s) ? 'outside current level' : 'not tried'}</span></div>
                   <div className="mq-track"><i className="mq-band" style={{ left: `${((s.lo - 1) / (MAXG - 1)) * 100}%`, width: `${((s.hi - s.lo) / (MAXG - 1)) * 100}%` }} />{seen && <i className="mq-fill" style={{ width: `${Math.min(100, ((st.t - 1) / (MAXG - 1)) * 100)}%` }} />}</div>
                 </div>
               );
@@ -137,7 +132,7 @@ function LevelMenu({ value, onClose, onProgress, onStudy }: { value: number; onC
 type StudyRow = { s: Skill; acc: number };
 function studyRows(model: Model): StudyRow[] {
   const rr = model.rr ?? [];
-  return SKILLS.filter(s => s.lo <= model.g && model.g <= s.hi && skillAvailable(model, s))
+  return SKILLS.filter(s => skillAvailable(model, s))
     .map(s => {
       const st = model.skills[s.id];
       if (!st || st.n === 0) return null;
@@ -237,16 +232,14 @@ export function App() {
     setLive(l => {
       if (!l || l.phase === 'done') return l;
       doneAt.current = Date.now();
-      const { next, delta } = record(model, l.pick, correct, l.usedGuide, l.passQuestion);
+      const { next, delta } = record(model, l.pick, correct, l.usedGuide);
       next.rq = [...(model.rq ?? []).slice(-39), fq(l.pick, l.q)];
       if (saved.ready) setModel(next);
       const praise = correct ? 'Correct' : 'Incorrect';
-      if (activeCatchUp(model) && !activeCatchUp(next)) setToast('Catch-up complete');
-      else if (hasPass(next,l.pick.skill.id) && !hasPass(model,l.pick.skill.id)) setToast(`${l.pick.skill.name}: passed`);
-      else if (correct && Math.floor(dl(next.g)) > Math.floor(dl(model.g))) setToast(`Level ${Math.floor(dl(next.g))}`);
+      if (correct && Math.floor(dl(next.g)) > Math.floor(dl(model.g))) setToast(`Level ${Math.floor(dl(next.g))}`);
       else if (correct && next.streak > 0 && next.streak % 5 === 0) setToast(`${next.streak} in a row`);
       else setToast(null);
-      return { ...l, phase: 'done', correct, skipped, verdict, delta, praise, levelHeld: !!activeCatchUp(model) };
+      return { ...l, phase: 'done', correct, skipped, verdict, delta, praise };
     });
     setShowSol(false);
   }, [model, saved.ready, setModel]);
@@ -276,7 +269,6 @@ export function App() {
   const done = live.phase === 'done';
   const pPred = live.pPred;
   const solved = done && live.correct;
-  const goal = activeCatchUp(model);
   const total = model.idx;
   return (
     <div className="mq-root" ref={rootRef}>
@@ -300,8 +292,7 @@ export function App() {
         <div className="mq-meta mq-meta2">
           <span className="mq-tag mq-tier">{tier(pick.skill)}</span>
           <span className="mq-tag">{live.q.calc ? 'Calculator' : 'No calculator'}</span>
-          {!hasPass(model,pick.skill.id) && pick.kind !== 'practice' && <span className="mq-tag">{passCount(model,pick.skill.id)}/{REQUIRED_CORRECT} to pass</span>}
-          {goal ? <span className="mq-tag">Catch-up</span> : KIND[pick.kind] && <span className="mq-tag">{KIND[pick.kind]}</span>}
+          {KIND[pick.kind] && <span className="mq-tag">{KIND[pick.kind]}</span>}
         </div>
 
         <div key={live.seed} ref={cardRef} className={'mq-card mq-enter' + (done ? (solved ? ' is-right' : ' is-wrong') : '')}>
@@ -337,7 +328,7 @@ export function App() {
                 <div>
                   <b>{live.skipped ? 'Skipped' : live.praise}</b>
                   {!solved && <div className="mq-ans">Answer: <MathText text={withUnit(q.disp, q.unit)} className="mq-ansv" /></div>}
-                  {live.delta !== undefined && <small className="mq-delta">{live.levelHeld ? 'Level held during catch-up' : `Level ${live.delta >= 0 ? '+' : '−'}${Math.abs((live.delta * 10) / (MAXG - 1)).toFixed(2)}`}</small>}
+                  {live.delta !== undefined && <small className="mq-delta">{`Level ${live.delta >= 0 ? '+' : '−'}${Math.abs((live.delta * 10) / (MAXG - 1)).toFixed(2)}`}</small>}
                 </div>
               </div>
               {(!solved || showSol) ? (
@@ -355,7 +346,7 @@ export function App() {
           <div className="mq-guide-body"><div>
             <ol>{pick.skill.guide.steps.map((s, i) => <li key={i}><MathText text={withMul(s, mulForLevel(pick.level))} /></li>)}</ol>
             {pick.skill.guide.tip && <p className="mq-tip"><b>Tip:</b> <MathText text={withMul(pick.skill.guide.tip, mulForLevel(pick.level))} /></p>}
-            {live.usedGuide && !done && <p className="mq-muted">Guide used: this question won’t count toward the five needed to pass.</p>}
+            {live.usedGuide && !done && <p className="mq-muted">Guide used before answering: counts for less.</p>}
           </div></div>
         </div>
       </main>

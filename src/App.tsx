@@ -112,7 +112,11 @@ function LevelMenu({ value, onClose, onProgress, onStudy }: { value: number; onC
       <div className="mq-lvmenu" role="dialog" aria-label="What the levels mean">
         <div className="mq-lvhead"><b>Level {value.toFixed(1)}</b><span>on a scale of 0 to 10</span></div>
         <div className="mq-lvbar">
-          {BANDS.map((b, i) => <i key={b.name} className={i === here ? 'on' : ''} style={{ flex: b.to - b.from }} />)}
+          {BANDS.map((b, i) => {
+            const l = (b.from / 10) * 100, w = ((b.to - b.from) / 10) * 100;
+            const li = i === 0 ? 0 : 1.5, ri = i === BANDS.length - 1 ? 0 : 1.5;
+            return <i key={b.name} className={i === here ? 'on' : ''} style={{ left: li ? `calc(${l}% + ${li}px)` : `${l}%`, width: `calc(${w}% - ${li + ri}px)` }} />;
+          })}
           <em style={{ left: `${(value / 10) * 100}%` }} />
         </div>
         <ul>

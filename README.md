@@ -17,7 +17,7 @@ for the offline service worker and app icons.
 ## Contents
 
 - index.html, manifest.webmanifest, sw.js — the app shell (sw.js caches
-  everything for offline use; cache version ascent-v15)
+  everything for offline use; cache version ascent-v27)
 - dist/app.js, dist/app.css — the built app
 - icons/ — app icons
 - src/ — the TypeScript source (for reference; not needed to run)

@@ -7,9 +7,23 @@ import { skillsAN } from './sk_an';
 import { skillsNT } from './sk_nt';
 import { skills6 } from './skills6';
 import { equivalent, normalise, numberValue, parseExpr } from './expr';
+import { REQUIRED } from './progression-map';
 
-export const SKILLS: Skill[] = [...skills1, ...skills2, ...skills3, ...skills6, ...skillsLA, ...skillsAN, ...skillsNT];
+export const SKILLS: Skill[] = [...skills1, ...skills2, ...skills3, ...skills6, ...skillsLA, ...skillsAN, ...skillsNT].map(s => ({ ...s, pre: REQUIRED[s.id] }));
 export const SKILL_BY_ID: Record<string, Skill> = Object.fromEntries(SKILLS.map(s => [s.id, s]));
+
+// Reject broken maps before the app can put a learner behind an impossible gate.
+const checked = new Set<string>(), checking = new Set<string>();
+function assertNode(id: string) {
+  if (checked.has(id)) return;
+  if (checking.has(id) || !Object.prototype.hasOwnProperty.call(SKILL_BY_ID, id) || !Array.isArray(REQUIRED[id])) throw new Error(`Invalid prerequisite: ${id}`);
+  checking.add(id);
+  if (new Set(REQUIRED[id]).size !== REQUIRED[id].length) throw new Error(`Duplicate prerequisite: ${id}`);
+  for (const parent of REQUIRED[id]) assertNode(parent);
+  checking.delete(id); checked.add(id);
+}
+if (Object.keys(REQUIRED).length !== SKILLS.length) throw new Error('Incomplete skill map');
+for (const id of Object.keys(REQUIRED)) assertNode(id);
 
 // ---------------- Answer checking ----------------
 export type Verdict = { status: 'correct' | 'wrong' | 'retry'; msg?: string };
@@ -133,7 +147,7 @@ export function checkAnswer(q: Q, raw: string, mcIndex?: number): Verdict {
 
 // ---------------- Adaptive model ----------------
 export interface SkillState { t: number; n: number; c: number; last: number; w: number } // ability, attempts, correct, last-seen index, wrong streak
-export interface Model { g: number; gn: number; idx: number; skills: Record<string, SkillState>; hist: number[]; streak: number; best: number; recent: string[]; rq?: string[]; rr?: { i: string; o: number }[] }
+export interface Model { g: number; gn: number; idx: number; skills: Record<string, SkillState>; hist: number[]; streak: number; best: number; recent: string[]; rq?: string[]; rr?: { i: string; o: number }[]; passes?: { version: 1; distinct: Record<string, string[]>; catchUp?: string } }
 
 export const MAXG = 16;
 export const K = 1.15; // logistic slope
@@ -148,29 +162,88 @@ const ss = (m: Model, id: string): SkillState => m.skills[id] || { t: m.g, n: 0,
 
 export interface Pick { skill: Skill; level: number; t: number; reason: string; kind: 'frontier' | 'review' | 'easier' | 'foundation' | 'new' | 'practice' }
 
-// A separate progression gate keeps the entry question at its current difficulty.
-// Internal 6.1 displays as 3.4. Use existing pass counts for every save.
-export function skillAvailable(m: Model, s: Skill): boolean {
-  if (s.id !== 'plotline') return true;
-  return m.g >= 6.1 && s.pre.every(id => ss(m, id).n > 0 && ss(m, id).c > 0);
+export const REQUIRED_CORRECT = 5;
+export const evidence = (m: Model, id: string): string[] => m.passes?.version === 1 ? m.passes.distinct[id] ?? [] : [];
+export const passCount = (m: Model, id: string): number => evidence(m,id).length;
+export const hasPass = (m: Model, id: string): boolean => passCount(m,id) >= REQUIRED_CORRECT;
+export function missingPrereqs(m: Model, s: Skill): Skill[] {
+  return s.pre.filter(id => !hasPass(m,id)).map(id => SKILL_BY_ID[id]);
+}
+export function skillAvailable(m: Model, s?: Skill): boolean {
+  if (!s || !Object.prototype.hasOwnProperty.call(SKILL_BY_ID,s.id)) return false;
+  return (s.id !== 'plotline' || m.g >= 6.1) && missingPrereqs(m, SKILL_BY_ID[s.id]).length === 0;
+}
+
+// Some source generators combine beginner and later methods. Limit these branches
+// while the earlier method or an added dependency is still being learned.
+export function variantLimit(m: Model, id: string): number {
+  if (id === 'addsub' && !hasPass(m,id) && m.g < 4) return Math.min(.5, .08 + .1 * passCount(m,id));
+  if (id === 'prob' && (!hasPass(m,id) || !hasPass(m,'fmul'))) return .39;
+  if (id === 'vol' && (!hasPass(m,id) || !hasPass(m,'circle'))) return .49;
+  if (id === 'vec' && !hasPass(m,'linear')) return .33;
+  if (id === 'vec' && !hasPass(m,id)) return .33;
+  if (id === 'counting' && (!hasPass(m,id) || !hasPass(m,'divi'))) return .69;
+  if (id === 'trigv' && !hasPass(m,id)) return .49;
+  if (id === 'fadd' && !hasPass(m,'hcflcm')) return .24;
+  return 1;
+}
+
+// A new seed, currency or wording alone does not create a different question.
+export function questionIdentity(q: Q): string {
+  const upper = q.prompt.replace(/[£$€₱¥₹₩]/g, '').replace(/−/g, '-').replace(/\p{Extended_Pictographic}|️/gu,'').trim();
+  const binary = upper.match(/^(?:what is\s+|work out\s+)?(\d+)\s*([+−\-×·*])\s*(\d+)(?:\s*=\s*\?)?\??$/i);
+  if (binary) {
+    const [,a,op,b] = binary;
+    const operator = op.replace(/[×·]/,'*');
+    return `arithmetic:${operator}:${operator === '-' ? [a,b].join(':') : [a,b].sort((a,b)=>Number(a)-Number(b)).join(':')}`;
+  }
+  const choices = q.kind === 'mc' ? [...(q.choices ?? [])].sort() : undefined;
+  return JSON.stringify([upper.toLowerCase().replace(/\s+/g,' '), q.visual, choices]);
+}
+
+// Prior totals do not prove unaided answers. A returning player can requalify
+// toward one recent skill for which their saved level is still high enough.
+export function activeCatchUp(m: Model): Skill | undefined {
+  const id = m.passes?.version === 1 ? m.passes.catchUp : [...m.recent].reverse().find(id => {
+    const s = SKILL_BY_ID[id];
+    return s?.pre.length && s.lo <= m.g + .9 && (id !== 'plotline' || m.g >= 6.1) && m.skills[id]?.n >= 3 && m.skills[id]?.c > 0;
+  });
+  const target = id ? SKILL_BY_ID[id] : undefined;
+  return target && !hasPass(m,target.id) ? target : undefined;
+}
+function catchUpTarget(m: Model): Set<string> {
+  const target = activeCatchUp(m);
+  const route = new Set<string>();
+  if (!target) return route;
+  const walk = (id: string) => {
+    if (hasPass(m,id) || route.has(id)) return;
+    route.add(id); for (const parent of REQUIRED[id]) walk(parent);
+  };
+  walk(target.id);
+  return route;
 }
 
 export function chooseNext(m: Model, r: Rng): Pick {
   const lastId = m.recent[m.recent.length - 1];
+  const route = catchUpTarget(m);
+  const atLevel = SKILLS.filter(s => (s.lo <= m.g + .9 || route.has(s.id)) && skillAvailable(m,s));
+  const current = atLevel.length ? atLevel : SKILLS.filter(s => skillAvailable(m,s));
+  const alternate = current.filter(s => s.id !== lastId);
+  const cands = alternate.length ? alternate : current;
   const prevWrong = lastId ? ss(m, lastId).w : 0;
   // 1. After repeated misses, step back to a weaker building block (diagnose), or ease off.
   if (lastId && prevWrong >= 2 && skillAvailable(m, SKILL_BY_ID[lastId])) {
     const sk = SKILL_BY_ID[lastId];
-    const pre = sk.pre.map(id => SKILL_BY_ID[id]).filter(s => s && skillAvailable(m, s)).sort((a, b) => ss(m, a.id).t - ss(m, b.id).t);
+    const pre = sk.pre.map(id => SKILL_BY_ID[id]).filter(s => s && cands.includes(s)).sort((a, b) => ss(m, a.id).t - ss(m, b.id).t);
     if (pre.length && r.f() < 0.75) {
       const p = pre[0];
       return build(m, p, 'foundation', `You've missed a couple of ${sk.name.toLowerCase()} questions, so let's check a building block: ${p.name.toLowerCase()}.`, r, -0.2);
     }
-    return build(m, sk, 'easier', `Let's take ${sk.name.toLowerCase()} down a notch and rebuild from there.`, r, -0.9);
+    if (cands.includes(sk)) return build(m, sk, 'easier', `Let's take ${sk.name.toLowerCase()} down a notch and rebuild from there.`, r, -0.9);
   }
   // 2. Score every unlocked skill.
-  const cands = SKILLS.filter(s => s.lo <= m.g + 0.9 && s.id !== lastId && skillAvailable(m, s));
-  const scored = cands.map(s => {
+  const toward = cands.filter(s => route.has(s.id));
+  const scored = (toward.length ? toward : cands).map(s => {
     const st = ss(m, s.id);
     const unc = 1 / (1 + st.n * 0.45); // how little we know about this skill
     const room = st.t < s.hi + 0.5 ? 1 : 0.15; // is there anything left to learn here
@@ -178,7 +251,7 @@ export function chooseNext(m: Model, r: Rng): Pick {
     const nearFrontier = Math.max(0, 1 - Math.abs(s.lo + (s.hi - s.lo) / 2 - m.g) / 4); // suits the learner's overall level
     const weak = st.n > 1 && st.c / st.n < 0.55 ? 0.6 : 0;
     const lowPre = s.pre.some(id => { const p = ss(m, id); return p.n > 1 && p.t < SKILL_BY_ID[id].lo + 0.3; }) ? -0.5 : 0; // do not rush ahead of weak foundations
-    const w = 0.15 + 1.1 * unc + 0.9 * stale + 0.9 * nearFrontier + weak + lowPre;
+    const w = 0.15 + 1.1 * unc + 0.9 * stale + 0.9 * nearFrontier + weak + lowPre + (hasPass(m,s.id) ? 0 : 1.6);
     return { s, w: Math.max(0.05, w * room), st };
   });
   const total = scored.reduce((a, b) => a + b.w, 0);
@@ -197,17 +270,31 @@ function build(m: Model, s: Skill, kind: Pick['kind'], reason: string, r: Rng, s
   const base = st.n === 0 ? (m.g + st.t) / 2 : st.t * 0.7 + m.g * 0.3 * (st.n < 3 ? 1 : 0.2) + st.t * (st.n < 3 ? 0 : 0.3);
   // level where the chance of success is about TARGET
   let level = base - Math.log(TARGET / (1 - TARGET)) / K + shift + (r.f() - 0.5) * 0.7;
-  level = Math.max(s.lo, Math.min(s.hi, level));
+  level = Math.max(s.lo, Math.min(s.lo + (s.hi-s.lo)*variantLimit(m,s.id), level));
   const t = s.hi === s.lo ? 0 : (level - s.lo) / (s.hi - s.lo);
   return { skill: s, level, t: Math.max(0, Math.min(1, t)), reason, kind };
 }
 
 export function practicePick(m: Model, s: Skill, r: Rng): Pick {
-  return build(m, s, 'practice', `Practice: ${s.name.toLowerCase()}.`, r, 0);
+  if (!skillAvailable(m,s)) return chooseNext(m,r);
+  return build(m, SKILL_BY_ID[s.id], 'practice', `Practice: ${s.name.toLowerCase()}.`, r, 0);
 }
 
-export function record(m: Model, pick: Pick, correct: boolean, usedGuide: boolean): { next: Model; delta: number} {
+export function record(m: Model, pick: Pick, correct: boolean, usedGuide: boolean, question?: Q): { next: Model; delta: number} {
   const next: Model = JSON.parse(JSON.stringify(m));
+  if (!skillAvailable(m,pick.skill)) return { next, delta: 0 };
+  const goal = activeCatchUp(m);
+  const neutral = !!goal;
+  // Persist the migration decision on the first finished question, even if skipped.
+  // Future normal play must not turn into catch-up based on newer recent history.
+  if (!next.passes || next.passes.version !== 1) next.passes = { version: 1, distinct: {}, ...(goal ? {catchUp:goal.id} : {}) };
+  if (question && question.steps.length && correct && !usedGuide && pick.kind !== 'practice' && !hasPass(m,pick.skill.id)) {
+    const identity = questionIdentity(question);
+    const prior = evidence(m,pick.skill.id);
+    if (!prior.includes(identity)) {
+      next.passes.distinct[pick.skill.id] = [...prior,identity];
+    }
+  }
   const st = ss(next, pick.skill.id);
   const weight = correct && usedGuide ? 0.6 : 1; // opening the guide first counts for less
   const score = correct ? weight : 0;
@@ -219,14 +306,15 @@ export function record(m: Model, pick: Pick, correct: boolean, usedGuide: boolea
   const pG = pCorrect(next.g, pick.level);
   const kG = Math.max(0.12, 0.6 / Math.sqrt(1 + next.gn * 0.25));
   const gOld = next.g;
-  next.g = Math.max(1, Math.min(MAXG, next.g + kG * (score - pG)));
+  if (!neutral) next.g = Math.max(1, Math.min(MAXG, next.g + kG * (score - pG)));
   // a sustained run of right answers means the real level is further up: take bigger steps (right answers only)
   if (correct && !usedGuide && m.streak >= 2 && pick.level >= m.g - 0.75) {
     const boost = Math.min(1, 0.25 * (m.streak - 1));
-    next.g = Math.min(MAXG, next.g + boost * (1 - pG));
+    if (!neutral) next.g = Math.min(MAXG, next.g + boost * (1 - pG));
     st.t = Math.min(MAXG + 1, st.t + boost * (1 - pS));
   }
-  next.gn += 1;
+  if (!neutral) next.gn += 1;
+  if (goal && hasPass(next,goal.id)) delete next.passes.catchUp;
   // a right answer on something hard is evidence the building blocks are fine
   if (correct) for (const id of pick.skill.pre) { const p = ss(next, id); if (p.n > 0) { p.t = Math.min(MAXG + 1, p.t + 0.06); next.skills[id] = p; } }
   st.n += 1; if (correct) st.c += 1; st.last = next.idx; st.w = correct ? 0 : st.w + 1;
@@ -235,7 +323,7 @@ export function record(m: Model, pick: Pick, correct: boolean, usedGuide: boolea
   next.streak = correct ? next.streak + 1 : 0; next.best = Math.max(next.best, next.streak);
   next.recent = [...next.recent.slice(-5), pick.skill.id];
   next.rr = [...(next.rr ?? []).slice(-79), { i: pick.skill.id, o: correct ? 1 : 0 }];
-  next.hist = [...next.hist.slice(-79), Math.round(next.g * 100) / 100];
+  if (!neutral) next.hist = [...next.hist.slice(-79), Math.round(next.g * 100) / 100];
   return { next, delta: next.g - gOld };
 }
 

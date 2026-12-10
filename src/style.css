@@ -216,3 +216,45 @@ body { background: #f2eee3; }
 .mq-tag-near { color: var(--muted); }
 .mq-study-meta { display: flex; justify-content: flex-end; }
 .mq-study-go { padding: 4px 14px; font-size: 14px; }
+
+/* Maths reading rhythm. Plain prose stays in place; longer notation gets its own line. */
+.mq-line { display: block; max-width: 100%; }
+.mq-line-formula { margin-block: .3em; padding: .28em .45em; border-inline-start: 2px solid #9daabe; background: rgba(31,78,140,.045); line-height: 1.48; overflow-wrap: normal; overflow-x: auto; }
+.mq-prompt .mq-line-formula { margin-block: .55em; padding: .44em .55em; font-size: .95em; }
+.mq-prompt .mq-line-ask { margin-top: .55em; font-weight: 700; }
+.mq-prompt { overflow-wrap: normal; }
+.mq-atom, .mq-frac, .mq-op, .mq-rad { white-space: nowrap; }
+.mq-atom { display: inline-block; }
+.mq-frac { font-size: .91em; margin-inline: .12em; }
+.mq-frac > span:first-child { align-self: stretch; text-align: center; border-bottom-width: 1px; }
+.mq-radc { border-top-width: 1px; }
+.mq-root sub { font-size: .72em; line-height: 0; vertical-align: baseline; position: relative; top: .3em; }
+.mq-mat-grid { display: grid; align-items: center; gap: .24em .52em; padding: .13em .16em; font-size: .92em; line-height: 1.25; }
+.mq-mat-grid > span { text-align: center; white-space: nowrap; }
+.mq-mat { margin-inline: .1em; }
+.mq-ans { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 7px 10px; margin-top: 13px; background: rgba(27,36,51,.06); }
+.mq-ans-label, .mq-working-title { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 700; }
+.mq-ansv { max-width: 100%; overflow-x: auto; font-family: var(--serif); font-size: 1.1em; overflow-wrap: normal; }
+.mq-working-title { margin: 16px 0 0; }
+.mq-sol { margin-top: 7px; font-style: normal; line-height: 1.5; }
+.mq-sol li + li, .mq-guide ol li + li { margin-top: .5em; }
+.mq-guide ol li::marker { color: var(--muted); font-family: var(--mono); font-size: 13px; }
+.mq-guide ol, .mq-sol, .mq-tip { overflow-wrap: break-word; }
+.mq-choices { grid-template-columns: minmax(0, 1fr); }
+.mq-choice, .mq-typeset { max-width: 100%; overflow-x: auto; }
+.mq-table { width: 100%; font-variant-numeric: tabular-nums; }
+.mq-table th, .mq-table td { font-size: clamp(12px, 3.5vw, 15px); padding-inline: clamp(3px, 1.6vw, 12px); }
+.mq-table td { overflow-wrap: anywhere; }
+.mq-visual { overflow-x: auto; }
+.mq-setin .mq-input { min-width: 0; }
+.mq-matin { max-width: 100%; }
+.mq-tup, .mq-iv { min-width: 0; }
+.mq-tup .mq-cell, .mq-iv .mq-cell { flex: 0 1 auto; min-width: 0; }
+.mq-tup .mq-par, .mq-tup .mq-sep, .mq-iv .mq-sep, .mq-iv .mq-br { flex: none; }
+@media (max-width: 380px) {
+  .mq-gauge { width: clamp(53px, 20vw, 76px); }
+  .mq-top-right { gap: 8px; }
+  .mq-card { padding-inline: 15px; }
+  .mq-tup, .mq-iv { gap: 5px; }
+  .mq-iv .mq-br { width: 29px; }
+}

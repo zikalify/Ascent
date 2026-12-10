@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalState } from './instinct-shim';
-import { MathText } from './mathtext';
+import { MathText, MathLines } from './mathtext';
+import { questionLayout, stepLayout } from './math-layout';
 import { AnswerArea } from './inputs';
 import { VisualView } from './visuals';
 import { Q, Skill } from './types';
@@ -297,9 +298,9 @@ export function App() {
 
         <div key={live.seed} ref={cardRef} className={'mq-card mq-enter' + (done ? (solved ? ' is-right' : ' is-wrong') : '')}>
           
-          <h1 className="mq-prompt"><MathText text={q.prompt} /></h1>
+          <h1 className="mq-prompt"><MathLines lines={questionLayout(q.prompt)} /></h1>
           {q.visual && <div className="mq-visual"><VisualView v={q.visual} /></div>}
-          {q.note && <p className="mq-note">{q.note}</p>}
+          {q.note && <p className="mq-note"><MathText text={q.note} literal /></p>}
 
           {q.kind === 'mc' ? (
             <div className="mq-choices" role="radiogroup">
@@ -327,12 +328,12 @@ export function App() {
                 
                 <div>
                   <b>{live.skipped ? 'Skipped' : live.praise}</b>
-                  {!solved && <div className="mq-ans">Answer: <MathText text={withUnit(q.disp, q.unit)} className="mq-ansv" /></div>}
+                  {!solved && <div className="mq-ans"><span className="mq-ans-label">Answer</span><MathText text={withUnit(q.disp, q.unit)} className="mq-ansv" /></div>}
                   {live.delta !== undefined && <small className="mq-delta">{`Level ${live.delta >= 0 ? '+' : '−'}${Math.abs((live.delta * 10) / (MAXG - 1)).toFixed(2)}`}</small>}
                 </div>
               </div>
               {(!solved || showSol) ? (
-                <ol className="mq-sol">{q.steps.map((s, i) => <li key={i}><MathText text={s} /></li>)}</ol>
+                <><h2 className="mq-working-title">Worked solution</h2><ol className="mq-sol">{q.steps.map((s, i) => <li key={i}><MathLines lines={stepLayout(s)} /></li>)}</ol></>
               ) : <button type="button" className="mq-link" onClick={() => setShowSol(true)}>Show working</button>}
               <button type="button" className="mq-btn mq-primary mq-next" onClick={next}>Next question <span aria-hidden>→</span></button>
             </div>
@@ -344,8 +345,8 @@ export function App() {
             <span className="mq-guide-ic">?</span><span><b>Guide</b><small>{pick.skill.guide.title}</small></span><span className="mq-chev" aria-hidden>+</span>
           </button>
           <div className="mq-guide-body"><div>
-            <ol>{pick.skill.guide.steps.map((s, i) => <li key={i}><MathText text={withMul(s, mulForLevel(pick.level))} /></li>)}</ol>
-            {pick.skill.guide.tip && <p className="mq-tip"><b>Tip:</b> <MathText text={withMul(pick.skill.guide.tip, mulForLevel(pick.level))} /></p>}
+            <ol>{pick.skill.guide.steps.map((s, i) => <li key={i}><MathLines lines={stepLayout(withMul(s, mulForLevel(pick.level)))} /></li>)}</ol>
+            {pick.skill.guide.tip && <p className="mq-tip"><b>Tip:</b> <MathText text={withMul(pick.skill.guide.tip, mulForLevel(pick.level))} literal /></p>}
             {live.usedGuide && !done && <p className="mq-muted">Guide used before answering: counts for less.</p>}
           </div></div>
         </div>

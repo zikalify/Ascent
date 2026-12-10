@@ -13,4 +13,4 @@ an existing save survives it.
 index.html, manifest.webmanifest, sw.js, favicon.ico, apple-touch-icon.png, icons/ : app shell
 dist/app.js, dist/app.css : built app
 src/ : source (React + TypeScript). Adaptive engine: src/engine.ts. Question generators: src/skills1-3.ts.
-Rebuild: node build.mjs (needs esbuild; React comes from a JS file exporting React, ReactJsxRuntime and ReactDomClient, set via the KIT env var).
+Rebuild: npm ci && node build.mjs.

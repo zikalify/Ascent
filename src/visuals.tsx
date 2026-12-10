@@ -1,5 +1,6 @@
 import React from 'react';
 import { Visual } from './types';
+import { MathText } from './mathtext';
 
 const INK = '#1b2433', FILL = 'rgba(27,36,51,.06)', STROKE = '#1b2433', SOFT = '#8a93a3', ACC = '#b8381c';
 const T: React.FC<{ x: number; y: number; children: React.ReactNode; anchor?: 'start' | 'middle' | 'end'; size?: number; fill?: string; bold?: boolean }> = ({ x, y, children, anchor = 'middle', size = 14, fill = INK, bold }) => (
@@ -168,7 +169,7 @@ export const VisualView: React.FC<{ v: Visual }> = ({ v }) => {
       );
     }
     case 'table':
-      return <table className="mq-table"><thead><tr>{v.head.map(h => <th key={h}>{h}</th>)}</tr></thead><tbody>{v.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table>;
+      return <table className="mq-table"><thead><tr>{v.head.map(h => <th key={h} scope="col"><MathText text={h} /></th>)}</tr></thead><tbody>{v.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}><MathText text={String(c)} /></td>)}</tr>)}</tbody></table>;
     case 'emoji': {
       const col: Record<string, string> = { '🔴': '#b8381c', '🔵': '#1f4e8c', '🟢': '#2f6b3f', '🍎': '#b8381c' };
       return <div className="mq-emoji" aria-label="Counters">{v.items.map((it, i) => <span key={i} className="mq-emoji-group">{Array.from({ length: it.n }, (_, j) => <span key={j} className="mq-disc" style={{ background: col[it.e] || '#1b2433', animationDelay: `${(i * 5 + j) * 25}ms` }} />)}</span>)}</div>;

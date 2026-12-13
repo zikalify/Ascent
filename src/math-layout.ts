@@ -37,7 +37,7 @@ export function stepLayout(text: string): MathLine[] {
   // randomly generated product spells an English word (e.g. as or to).
   const rearranged = text.match(/^(Subtract [a-z] from both sides:) ([a-z] [−-] [a-z] = [a-z]{2})\.$/);
   if (rearranged) return [{ text: rearranged[1] }, { text: rearranged[2], kind: 'expression' }, { text: '.', kind: 'prose-suffix' }];
-  if (text.includes('\n')) return text.split('\n').map(line => ({ text: line, kind: /^(?:sqrt\(|[0-9]+sqrt\()/.test(line) ? 'formula' : undefined }));
+  if (text.includes('\n')) return text.split('\n').map((line, i) => ({ text: line, kind: (i > 0 || /^[\d(−@=]|[a-z]\s*=|sqrt\(/.test(line)) && isMathTail(line) ? 'formula' : undefined }));
   if (text === 'bₙ = (1/π) ∫ x sin(nx) dx. Integrate by parts.') return [
     { text: 'Start with the sine coefficient:' },
     { text: 'b_n = @(1|π) @int(−π|π) x sin(nx) dx.', kind: 'formula' },
@@ -121,7 +121,7 @@ function mathToken(s: string, at: number, inRun = false): { end: number; kind: '
     const after = s.slice(at + word.length);
     const modified = MODIFIER.test(after);
     const attached = /[=+−^_(]/.test(s[at - 1] ?? '');
-    const nextOperator = /^\s*[=+−×·÷<>≤≥≈]/.test(after);
+    const nextOperator = /^\s*[=+−×·÷<>≤≥≈≡]/.test(after);
     const afterOperator = inRun && /[=+−×·÷<>≤≥≈*/^-]/.test(before);
     const compact = /^(?:ab|ad|bc|bi|xy|xz|yx|yz|zx|zy|np)$/.test(word) || (COMPACT.test(word) && (afterOperator || nextOperator && !PROSE_PAIR.test(word) || attached));
     if (modified || word.length === 2 && (compact || !PROSE_PAIR.test(word) && (attached || nextOperator || afterOperator))) return { end: at + word.length, kind: 'struct' };

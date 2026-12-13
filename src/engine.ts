@@ -8,10 +8,15 @@ import { skillsNT } from './sk_nt';
 import { skills6 } from './skills6';
 import { equivalent, normalise, numberValue, parseExpr } from './expr';
 
+import { guideOpenings } from './guide-openings';
 import { guideExamples } from './guide-examples';
 import { REQUIRED } from './progression-map';
 
-export const SKILLS: Skill[] = [...skills1, ...skills2, ...skills3, ...skills6, ...skillsLA, ...skillsAN, ...skillsNT].map(s => ({ ...s, guide: { ...s.guide, steps: [...s.guide.steps, ...(guideExamples[s.id] ?? [])] } }));
+export const SKILLS: Skill[] = [...skills1, ...skills2, ...skills3, ...skills6, ...skillsLA, ...skillsAN, ...skillsNT].map(s => {
+  const intro = guideOpenings[s.id];
+  const steps = intro ? [intro.text, ...s.guide.steps.slice(intro.replace ? 1 : 0)] : s.guide.steps;
+  return { ...s, guide: { ...s.guide, steps: [...steps, ...(guideExamples[s.id] ?? [])] } };
+});
 export const SKILL_BY_ID: Record<string, Skill> = Object.fromEntries(SKILLS.map(s => [s.id, s]));
 
 // ---------------- Answer checking ----------------
@@ -251,7 +256,7 @@ export function record(m: Model, pick: Pick, correct: boolean, usedGuide: boolea
 
 const M = '\u2212';
 export const tidy = (x: string, mul = '\u00d7'): string => x
-  .replace(/\+ -(?=[\d(a-z])/g, M + ' ')
+  .replace(/\+ [−-](?=[\d(a-z])/g, M + ' ')
   .replace(/ - /g, ' ' + M + ' ')
   .replace(/(^|[\s(=,])-(?=[\d(a-z])/g, '$1' + M)
   .replace(/(\d) x (?=[\d\u2212(-])/g, '$1 ' + mul + ' ')

@@ -8,7 +8,7 @@ export const guideExamples: Record<string, string[]> = {
   ],
   mult: [],
   divi: [
-    'The divisor is the number you divide by. In 17 ÷ 5 the divisor is 5. Five groups of 3 use 15, leaving 2. That is 3 remainder 2, or 3 + 2/5 if you can split the leftover.'
+    'The divisor is the number you divide by. In 17 ÷ 5 the divisor is 5. Three groups of 5 use 15, leaving 2. That is 3 remainder 2, or 3 + 2/5 if you can split the leftover.'
   ],
   negs: [
     'Subtracting undoes adding. Adding −3 moves three places left, so subtracting −3 moves three places right: 2 − (−3) = 5.',
@@ -74,9 +74,7 @@ export const guideExamples: Record<string, string[]> = {
     'A product can be zero only if a factor is zero: if both factors were nonzero, dividing by one would force the other to be zero.',
     'Try 2x² − 10x + 12 = 0. Divide both sides by 2 to get x² − 5x + 6 = 0. The factors are (x − 2)(x − 3), so either x − 2 = 0 or x − 3 = 0. Enter 2, 3.'
   ],
-  simult: [
-    'Finish the second example: subtract 2x + 3y = 12 from 9x + 3y = 33 to get 7x = 21, so x = 3. In 3x + y = 11, substitute to get 9 + y = 11, so y = 2. Enter 3, 2.'
-  ],
+  simult: [],
   rearr: [
     'You can clear a denominator by multiplying both sides by it: if R = S/4 + A, first subtract A, then multiply by 4 to get S = 4(R − A). For a squared unknown, two signs may be possible. A radius is nonnegative, so only the positive root fits a positive area.'
   ],

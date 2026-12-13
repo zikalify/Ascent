@@ -191,17 +191,35 @@ export function MathText({ text, className, literal = false }: { text: string; c
   return <span className={className}>{renderMath(presentationSrc(text, literal))}</span>;
 }
 
+const expressionClass = (text: string) => `mq-expression${text.length <= 29 ? ' is-short' : ''}`;
+
 export function MathProse({ text, literal = false }: { text: string; literal?: boolean }) {
-  return <>{distinguishMath(text).map((p, i) => p.kind === 'prose' ? p.text : literal ?
-    <code key={i} className="mq-entry-syntax">{p.text}</code> :
-    <MathText key={i} text={p.text} className={p.kind === 'expression' ? `mq-expression${p.text.length <= 29 ? ' is-short' : ''}` : 'mq-symbol'} />)}</>;
+  const parts = distinguishMath(text);
+  return <>{parts.map((p, i) => {
+    if (p.kind === 'prose') {
+      const prev = parts[i - 1];
+      return !literal && prev?.kind === 'expression' && prev.text.length <= 29 ? p.text.replace(/^[.,;:!?]+/, '') : p.text;
+    }
+    if (literal) return <code key={i} className="mq-entry-syntax">{p.text}</code>;
+    const node = <MathText key={i} text={p.text} className={p.kind === 'expression' ? expressionClass(p.text) : 'mq-symbol'} />;
+    const next = parts[i + 1];
+    const punctuation = next?.kind === 'prose' ? next.text.match(/^[.,;:!?]+/)?.[0] : undefined;
+    return p.kind === 'expression' && p.text.length <= 29 && punctuation ? <span key={i} className="mq-math-with-suffix">{node}{punctuation}</span> : node;
+  })}</>;
 }
 
 export function MathLines({ lines }: { lines: MathLine[] }) {
-  return <>{lines.map(({ text, kind }, i) => <React.Fragment key={i}>{i > 0 ? ' ' : null}{kind === 'formula' ?
-    <MathText text={text} className="mq-line mq-line-formula" /> :
-    <span className={kind === 'ask' ? 'mq-line mq-line-ask' : undefined}><MathProse text={text} /></span>}
-  </React.Fragment>)}</>;
+  return <>{lines.map(({ text, kind }, i) => {
+    if (kind === 'prose-suffix' && lines[i - 1]?.kind === 'expression' && !text.startsWith(' ')) return null;
+    const suffix = lines[i + 1];
+    const punctuation = suffix?.kind === 'prose-suffix' && !suffix.text.startsWith(' ') ? suffix.text : '';
+    return <React.Fragment key={i}>{i > 0 && kind !== 'prose-suffix' ? ' ' : null}{kind === 'formula' ?
+      <MathText text={text} className="mq-line mq-line-formula" /> : kind === 'expression' ?
+      <span className={text.length <= 29 ? 'mq-math-with-suffix' : undefined}><MathText text={text} className={expressionClass(text)} />{punctuation}</span> :
+      <span className={kind === 'ask' ? 'mq-line mq-line-ask' : undefined}><MathProse text={text} /></span>}
+    </React.Fragment>;
+  })}</>;
+
 }
 
 export { typeset, needsTypeset } from './typeset';

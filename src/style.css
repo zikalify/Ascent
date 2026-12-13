@@ -272,4 +272,6 @@ body { background: #f2eee3; }
 .mq-entry-syntax { font-family: var(--mono); background: #edf1f7; color: #193657; border-radius: .13em; padding: 0 .15em; }
 
 .mq-expression.is-short { display: inline-block; white-space: nowrap; }
+/* Keep sentence punctuation attached when a short formula wraps as a unit. */
+.mq-math-with-suffix { white-space: nowrap; }
 .mq-expression:has(.mq-root-shape) { line-height: 1.46; padding-block: .13em; }

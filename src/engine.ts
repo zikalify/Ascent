@@ -10,12 +10,16 @@ import { equivalent, normalise, numberValue, parseExpr } from './expr';
 
 import { guideOpenings } from './guide-openings';
 import { guideExamples } from './guide-examples';
+import { guideUpper } from './guide-upper';
 import { REQUIRED } from './progression-map';
 
 export const SKILLS: Skill[] = [...skills1, ...skills2, ...skills3, ...skills6, ...skillsLA, ...skillsAN, ...skillsNT].map(s => {
   const intro = guideOpenings[s.id];
   const steps = intro ? [intro.text, ...s.guide.steps.slice(intro.replace ? 1 : 0)] : s.guide.steps;
-  return { ...s, guide: { ...s.guide, steps: [...steps, ...(guideExamples[s.id] ?? [])] } };
+  const base = [...steps, ...(guideExamples[s.id] ?? [])];
+  const up = guideUpper[s.id];
+  if (!up) return { ...s, guide: { ...s.guide, steps: base } };
+  return { ...s, guide: { ...s.guide, steps: [...(up.steps ?? base), ...(up.add ?? [])], tip: up.tip ?? s.guide.tip } };
 });
 export const SKILL_BY_ID: Record<string, Skill> = Object.fromEntries(SKILLS.map(s => [s.id, s]));
 

@@ -275,3 +275,31 @@ body { background: #f2eee3; }
 /* Keep sentence punctuation attached when a short formula wraps as a unit. */
 .mq-math-with-suffix { white-space: nowrap; }
 .mq-expression:has(.mq-root-shape) { line-height: 1.46; padding-block: .13em; }
+
+/* Ascent layout fix: keep tall maths (fractions, integrals/sums/limits, roots, matrices) inside
+   their expression box. Tall inline children made the bordered inline box paint only one line
+   high (fractions, integral signs and matrices protruded above/below) and let long equations
+   split across lines, leaving fragments like "dt" boxed on their own. Render those expressions
+   as inline blocks so the border wraps the full construct; the box can still wrap internally
+   on narrow screens and never exceeds the card width. */
+.mq-expression:has(.mq-frac, .mq-op, .mq-root-shape, .mq-mat){display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}
+
+/* Give boxed notation room above and below without changing card alignment.
+   Real script line boxes reserve height for nested fractions and lowered subscripts. */
+.mq-expression { padding-block: .16em; }
+.mq-expression.is-short { max-width: 100%; vertical-align: middle; }
+.mq-expression:has(sup, sub) { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: middle; }
+.mq-root :is(.mq-expression, .mq-line-formula, .mq-ansv, .mq-typeset, .mq-symbol) sup {
+  line-height: 1;
+  vertical-align: super;
+  top: auto;
+}
+.mq-root :is(.mq-expression, .mq-line-formula, .mq-ansv, .mq-typeset, .mq-symbol) sub {
+  line-height: 1;
+  vertical-align: sub;
+  top: auto;
+}
+.mq-line-formula { padding-block: .42em; }
+.mq-prompt .mq-line-formula { padding-block: .48em; }
+/* Answer text is also inside a scroll container; leave room for its indices. */
+.mq-ansv:has(sup, sub) { padding-block: .16em; }

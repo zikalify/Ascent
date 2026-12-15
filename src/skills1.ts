@@ -198,7 +198,7 @@ const fmul: Skill = {
     const N = div ? n1 * d2 : n1 * n2, D = div ? d1 * n2 : d1 * d2; const g = gcd(N, D);
     const steps = div ? [`Dividing by a fraction asks how many of that fraction fit. Keep the first fraction. Turn division into multiplication by flipping the second fraction.\n${fr(n1, d1)} ÷ ${fr(n2, d2)} = ${fr(n1, d1)} × ${fr(d2, n2)}`, `Multiply the two top numbers, then the two bottom numbers.\n${fr(n1, d1)} × ${fr(d2, n2)} = @(${n1} × ${d2}|${d1} × ${n2}) = ${fr(N, D)}`] : [`A fraction times a fraction asks for a share of a share. Multiply the tops to count the pieces taken. Multiply the bottoms to count how many of those pieces make a whole.\n${n1} × ${n2} = ${N}\n${d1} × ${d2} = ${D}`, `That gives ${fr(N, D)}.`];
     if (g > 1) steps.push(`Simplify by ${g}: ${fr(N / g, D / g)}.`);
-    return { prompt: `Work out ${fr(n1, d1)} ${div ? '÷' : 'x'} ${fr(n2, d2)}.`, kind: 'frac', ans: [N / g, D / g], disp: D / g === 1 ? `${N / g}` : `${N / g}/${D / g}`, note: 'Simplest form, like 3/10', steps };
+    return { prompt: `Work out ${fr(n1, d1)} ${div ? '÷' : '×'} ${fr(n2, d2)}.`, kind: 'frac', ans: [N / g, D / g], disp: D / g === 1 ? `${N / g}` : `${N / g}/${D / g}`, note: 'Simplest form, like 3/10', steps };
   },
 };
 const fof: Skill = {

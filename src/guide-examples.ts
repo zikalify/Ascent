@@ -64,7 +64,9 @@ export const guideExamples: Record<string, string[]> = {
     'In (x − 3)(x − 2), the four products are x², −2x, −3x and 6 because (−3)(−2) = 6. Adding them gives x² − 5x + 6.'
   ],
   linear: [
-    '3x means 3 times x. For 5x + 2 = 2x + 11, subtract 2x from each side: 3x + 2 = 11. Subtract 2: 3x = 9. Divide by 3: x = 3. Both original sides then equal 17.'
+    '3x means 3 times x. For 5x + 2 = 2x + 11, subtract 2x from each side: 3x + 2 = 11. Subtract 2: 3x = 9. Divide by 3: x = 3. Both original sides then equal 17.',
+    'Try 4(x + 2) − 2(x − 3) = 20. Expand the first bracket to 4x + 8. The minus in front of the second bracket means multiply both terms by −2: (−2) times x is −2x and (−2) times −3 is +6.',
+    'Now 4x + 8 − 2x + 6 = 20. Group the x terms and then the numbers: 2x + 14 = 20. Subtract 14 from each side: 2x = 6. Divide by 2: x = 3. Check: 4(3 + 2) − 2(3 − 3) = 20.'
   ],
   factorise: [
     'When the squared term has a coefficient, try splitting the middle term. For 3x² − 8x − 3, multiply the end coefficients: 3 × (−3) = −9. The numbers −9 and 1 multiply to −9 and add to −8.',

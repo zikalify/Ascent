@@ -99,7 +99,8 @@ const average: Skill = {
     const vis = { k: 'table' as const, head: ['Data'], rows: [[v.join(', ')]] };
     if (type === 'range') return num(`Find the range of: ${v.join(', ')}.`, sorted[n - 1] - sorted[0], [`Biggest = ${sorted[n - 1]}, smallest = ${sorted[0]}.`, `Range = ${sorted[n - 1]} - ${sorted[0]} = ${sorted[n - 1] - sorted[0]}.`]);
     if (type === 'median') { const med = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2; return num(`Find the median of: ${v.join(', ')}.`, med, [`Sorted: ${sorted.join(', ')}.`, n % 2 ? `Middle value: ${med}.` : `There is no single middle value. Add the two middle values and divide by 2 to find their midpoint.\n(${sorted[n/2-1]} + ${sorted[n/2]}) ÷ 2 = ${med}`]); }
-    const mean = sum / n; return num(`Find the mean of: ${v.join(', ')}.${Number.isInteger(mean) ? '' : ' Give your answer to 1 decimal place.'}`, Number.isInteger(mean) ? mean : R1(mean), [`Total = ${v.join(' + ')} = ${sum}.`, `There are ${n} values. Divide by ${n} to share the total equally.\n${sum} ÷ ${n} ${Number.isInteger(mean) ? `= ${mean}` : `≈ ${mean.toFixed(1)}`}`], { tol: Number.isInteger(mean) ? 0 : 0.11 });
+    const mean = sum / n; const whole = Number.isInteger(mean); const answer = whole ? mean : R1(mean);
+    return num(`Find the mean of: ${v.join(', ')}.${whole ? '' : ' Give your answer to 1 decimal place.'}`, answer, [`Total = ${v.join(' + ')} = ${sum}.`, `There are ${n} values. Divide by ${n} to share the total equally.\n${sum} ÷ ${n} ${whole ? `= ${answer}` : `≈ ${answer.toFixed(1)}`}`], { tol: 0, disp: whole ? String(answer) : answer.toFixed(1) });
   },
 };
 const bars: Skill = {
@@ -109,7 +110,7 @@ const bars: Skill = {
     const labels = r.pick([['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], ['Cats', 'Dogs', 'Fish', 'Birds', 'Rabbits'], ['Red', 'Blue', 'Green', 'Yellow', 'Pink']]);
     const step = r.pick([2, 5, 10]); const values = labels.map(() => step * r.i(1, 8));
     const i = r.i(0, 4), j = (i + r.i(1, 4)) % 5;
-    const vis = { k: 'bars' as const, labels, values };
+    const vis = { k: 'bars' as const, labels, values, step };
     if (t < 0.5) return num(`How many are there for ${labels[i]}?`, values[i], [`Find ${labels[i]} along the bottom. Follow that bar to its top and read straight across to the numbered scale. Each gap on the scale is ${step}.`, `It reaches ${values[i]}.`], { visual: vis });
     return num(`How many more for ${labels[i]} than ${labels[j]}? (If ${labels[i]} is less, give a negative number.)`, values[i] - values[j], [`Read both heights where they meet the scale. ${labels[i]} has ${values[i]} and ${labels[j]} has ${values[j]}. Subtract in the order the question names them, even if this gives a negative result.`, `${values[i]} - ${values[j]} = ${values[i] - values[j]}.`], { visual: vis });
   },

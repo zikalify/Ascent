@@ -6,7 +6,7 @@ export type Visual =
   | { k: 'straight'; angles: [string, string] }
   | { k: 'circle'; label: string; mode: 'r' | 'd' }
   | { k: 'graph'; line?: { m: number; c: number }; unitGrid?: boolean; pts?: { x: number; y: number; label?: string }[]; xr: [number, number]; yr: [number, number] }
-  | { k: 'bars'; labels: string[]; values: number[]; unit?: string }
+  | { k: 'bars'; labels: string[]; values: number[]; step: number; unit?: string }
   | { k: 'table'; head: string[]; rows: (string | number)[][] }
   | { k: 'emoji'; items: { e: string; n: number }[] }
   | { k: 'cuboid'; l: string; w: string; h: string }

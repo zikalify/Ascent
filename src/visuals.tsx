@@ -156,7 +156,7 @@ export const VisualView: React.FC<{ v: Visual }> = ({ v }) => {
       );
     }
     case 'bars': {
-      const max = Math.max(...v.values); const step = max <= 20 ? 2 : max <= 40 ? 5 : 10; const top = Math.ceil(max / step) * step + step;
+      const max = Math.max(...v.values); const { step } = v; const top = Math.ceil(max / step) * step + step;
       const W = 320, H = 220, L = 34, B = 30, Tp = 14; const bw = (W - L - 12) / v.values.length;
       const Yv = (n: number) => H - B - (n / top) * (H - B - Tp);
       const ticks: number[] = []; for (let t = 0; t <= top; t += step) ticks.push(t);
